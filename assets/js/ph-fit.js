@@ -69,3 +69,31 @@
 	window.addEventListener( 'orientationchange', schedule );
 	window.addEventListener( 'load', schedule );
 }() );
+
+/**
+ * Lemonade direct link (rides in this file because every cached page already loads it on load, so
+ * it reaches the whole site with no page purge; to switch it off, set DIRECT to {} and purge this
+ * file's URL at Cloudflare).
+ *
+ * Page HTML links Lemonade through goodydoggy.com/go/lemonade, which holds bots. On a visitor's
+ * real pointer, touch or key event this swaps each of those links for the direct Lemonade link with
+ * the same tags, so a real visitor's click is the same request Lemonade got before the go link.
+ */
+( function () {
+	var DIRECT = { '/go/lemonade': 'https://go.lemonade.com/visit/?bta=40859&brand=pet' };
+
+	function swap( e ) {
+		if ( ! e || ! e.isTrusted ) { return; }
+		var links = document.querySelectorAll( 'a[href*="/go/"]' );
+		for ( var i = 0; i < links.length; i++ ) {
+			var u;
+			try { u = new URL( links[ i ].getAttribute( 'href' ), location.href ); } catch ( err ) { continue; }
+			var dest = u.hostname === location.hostname && DIRECT[ u.pathname.replace( /\/+$/, '' ) ];
+			if ( dest ) { links[ i ].setAttribute( 'href', dest + ( u.search ? '&' + u.search.slice( 1 ) : '' ) ); }
+		}
+	}
+
+	[ 'pointerdown', 'touchstart', 'mousedown', 'keydown' ].forEach( function ( t ) {
+		document.addEventListener( t, swap, { capture: true, passive: true } );
+	} );
+} )();
