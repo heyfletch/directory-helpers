@@ -156,9 +156,9 @@ class DH_City_Prices {
         if ($has_local) {
             $note = 'These prices come from the websites of ' . esc_html(self::trainers($data['local_n'])) . ' in ' . $city_h . '. ';
             if ((int) $data['local_n'] <= 2) {
-                $note .= 'That is a small sample, so the second column shows what most trainers ' . $near . ' charge. ';
+                $note .= 'That is a small sample, so the last column shows what most trainers ' . $near . ' charge. ';
             } else {
-                $note .= 'The second column shows what most trainers ' . $near . ' charge. ';
+                $note .= 'The last column shows what most trainers ' . $near . ' charge. ';
             }
         } else {
             $note = 'No ' . $city_h . ' trainer posts prices online yet, so this shows what most trainers ' . $near . ' charge, taken from the prices on their own websites. ';
