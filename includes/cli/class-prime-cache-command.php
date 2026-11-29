@@ -319,14 +319,15 @@ if (!class_exists('DH_Prime_Cache_Command')) {
         }
 
         /**
-         * Check if a sitemap exists by making a HEAD request
+         * Check if a sitemap exists by making a GET request
+         * (a HEAD request to an uncached sitemap returns 403 through Cloudflare)
          *
          * @param string $url Full URL to check
          * @return bool True if sitemap exists
          */
         private function sitemap_exists($url) {
-            $response = wp_remote_head($url, array(
-                'timeout' => 10,
+            $response = wp_remote_get($url, array(
+                'timeout' => 30,
                 'user-agent' => $this->user_agent,
                 'sslverify' => false,
             ));
