@@ -268,6 +268,7 @@ class Directory_Helpers {
         require_once DIRECTORY_HELPERS_PATH . 'includes/cli/class-backfill-listing-lastmod-command.php';
         require_once DIRECTORY_HELPERS_PATH . 'includes/cli/class-dh-links-command.php';
         require_once DIRECTORY_HELPERS_PATH . 'includes/cli/class-search-test-command.php';
+        require_once DIRECTORY_HELPERS_PATH . 'includes/cli/class-city-prices-command.php';
         WP_CLI::add_command( 'directory-helpers deduplicate_area_terms', 'DH_Deduplicate_Area_Terms_Command' );
         WP_CLI::add_command( 'directory-helpers update_area_term_format', 'DH_Deduplicate_Area_Terms_Command' );
         WP_CLI::add_command( 'directory-helpers update_state_listing_titles', 'DH_Deduplicate_Area_Terms_Command' );
@@ -291,6 +292,7 @@ class Directory_Helpers {
         WP_CLI::add_command( 'directory-helpers profile-urls-check', array( new DH_Links_Command(), 'profile_urls_check' ) );
         WP_CLI::add_command( 'directory-helpers links-report', array( new DH_Links_Command(), 'links_report' ) );
         WP_CLI::add_command( 'directory-helpers search-test', 'DH_Search_Test_Command' );
+        WP_CLI::add_command( 'directory-helpers city-prices', 'DH_City_Prices_Command' );
     }
 
     /**
@@ -956,6 +958,12 @@ class Directory_Helpers {
                 'description' => __('Search Plan test on half the cities (crc32 of salt and area slug): "Dog Training in [City], [ST]" city titles and headings, rating-led profile titles and trainer-only descriptions, and a "Comparing trainers?" profile-to-city line tracked as profile_to_city; Featured Placement profiles left out. Every city page drops "(Updated for YYYY)" from its cost heading. Nightly purge of about 1,000 changed pages. WP-CLI: wp directory-helpers search-test prepare|start|status|export|stop.', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/search-test/search-test.php',
                 'class' => 'DH_Search_Test'
+            ),
+            'city-prices' => array(
+                'name' => __('City Prices', 'directory-helpers'),
+                'description' => __('Replaces the written price table on each city page with prices trainers post themselves: the city\'s own trainers, plus what most trainers within 50 miles, in the state, or in the U.S. charge, with up to three named local examples. Off until the dh_city_prices_on option is 1. WP-CLI: wp directory-helpers city-prices import|build|on|off|status|queue|purge-next.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/city-prices/city-prices.php',
+                'class' => 'DH_City_Prices'
             ),
             'reports' => array(
                 'name' => __('Reports', 'directory-helpers'),
