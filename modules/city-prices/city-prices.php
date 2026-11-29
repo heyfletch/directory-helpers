@@ -154,35 +154,34 @@ class DH_City_Prices {
         $html .= '</tbody></table>';
 
         if ($has_local) {
-            $note = 'These prices come from the websites of ' . esc_html(self::trainers($data['local_n'])) . ' in ' . $city_h . '. ';
-            if ((int) $data['local_n'] <= 2) {
-                $note .= 'That is a small sample, so the last column shows what most trainers ' . $near . ' charge. ';
-            } else {
-                $note .= 'The last column shows what most trainers ' . $near . ' charge. ';
-            }
+            $n    = (int) $data['local_n'];
+            $note = 'These prices come from ' . $n . ' real ' . ($n === 1 ? 'trainer' : 'trainers') . ' in ' . $city_h . '. For richer info, we are also showing what most trainers in our directory charge ' . $near . '.';
         } else {
-            $note = 'We have not found posted prices from ' . $city_h . ' trainers yet, so this shows what most trainers ' . $near . ' charge, taken from the prices on their own websites. ';
+            $note = 'We have not found posted prices from ' . $city_h . ' trainers yet, so this shows what most trainers ' . $near . ' charge, taken from the prices on their own websites.';
         }
-        $html .= '<p class="dh-city-prices__note">' . trim($note) . '</p>';
+        $html .= '<p class="dh-city-prices__note">' . $note . '</p>';
 
+        $items_html = '';
         if (!empty($data['examples'])) {
-            $html .= '<ul class="dh-city-prices__examples">';
             foreach ($data['examples'] as $ex) {
                 $url = get_permalink((int) $ex['id']);
                 if (!$url || get_post_status((int) $ex['id']) !== 'publish') {
                     continue;
                 }
-                $parts = array();
+                $lines = '';
                 foreach ($ex['items'] as $it) {
                     if (isset($services[$it[0]])) {
-                        $parts[] = strtolower($services[$it[0]]['label']) . ' ' . self::range_text($it[1], $it[2]);
+                        $lines .= '<span class="dh-city-prices__ex">' . esc_html($services[$it[0]]['label'] . ': ' . self::range_text($it[1], $it[2])) . '</span>';
                     }
                 }
-                if ($parts) {
-                    $html .= '<li><a href="' . esc_url($url) . '">' . esc_html(get_the_title((int) $ex['id'])) . '</a>: ' . esc_html(implode(', ', $parts)) . '</li>';
+                if ($lines !== '') {
+                    $items_html .= '<li><a href="' . esc_url($url) . '">' . esc_html(get_the_title((int) $ex['id'])) . '</a>' . $lines . '</li>';
                 }
             }
-            $html .= '</ul>';
+        }
+        if ($items_html !== '') {
+            $html .= '<p class="dh-city-prices__lead"><strong>Prices from ' . $city_h . ' trainers</strong></p>';
+            $html .= '<ul class="dh-city-prices__examples">' . $items_html . '</ul>';
         }
         return $html . '</div>';
     }
@@ -210,6 +209,6 @@ class DH_City_Prices {
         if (!is_singular('city-listing') || !self::is_on()) {
             return;
         }
-        echo '<style id="dh-city-prices">.dh-city-prices__unit,.dh-city-prices__n{display:block;font-size:.82em;opacity:.72;font-weight:400}.dh-city-prices__none{opacity:.6}.dh-city-prices__note{font-size:.9em;margin-top:.75em}.dh-city-prices__examples{margin-top:.5em}</style>' . "\n";
+        echo '<style id="dh-city-prices">.dh-city-prices{margin:0 0 1.75em}.dh-city-prices table.dh-city-prices__table{margin-bottom:0}.dh-city-prices__unit,.dh-city-prices__n{display:block;font-size:.82em;opacity:.72;font-weight:400}.dh-city-prices__none{opacity:.6}.dh-city-prices p.dh-city-prices__note{font-size:.9em;margin:1.25em 0 0}.dh-city-prices p.dh-city-prices__lead{margin:1.5em 0 .6em}.dh-city-prices ul.dh-city-prices__examples{margin:0;padding-left:1.25em}.dh-city-prices ul.dh-city-prices__examples li{margin:0 0 .9em}.dh-city-prices ul.dh-city-prices__examples li:last-child{margin-bottom:0}.dh-city-prices__examples a{font-weight:600}.dh-city-prices__ex{display:block}</style>' . "\n";
     }
 }
