@@ -44,6 +44,8 @@ class DH_Apply_Ratings_Command extends WP_CLI_Command {
     const LOCK_DAYS      = 365;
     const CHECKED_META   = '_dh_ratings_checked_at';
     const CLOSED_FLAG_META = '_dh_gbp_closed_flag';
+    // Set to 'google' when this command writes hours, so the website re-read leaves Google's hours alone.
+    const HOURS_SOURCE_META = '_dh_hours_source';
 
     /**
      * True when a trainer submitted anything through the update-profile form within the lock window.
@@ -226,6 +228,9 @@ class DH_Apply_Ratings_Command extends WP_CLI_Command {
                     update_field( $key, $value, $pid );
                     if ( self::db_meta( $pid, $key ) !== (string) $value ) {
                         $verify_fail[] = "{$pid} {$key}";
+                    }
+                    if ( $key === 'hours' ) {
+                        update_post_meta( $pid, self::HOURS_SOURCE_META, 'google' );
                     }
                 }
                 $wrote_any = true;
