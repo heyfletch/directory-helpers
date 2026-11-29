@@ -161,7 +161,7 @@ class DH_City_Prices {
                 $note .= 'The last column shows what most trainers ' . $near . ' charge. ';
             }
         } else {
-            $note = 'No ' . $city_h . ' trainer posts prices online yet, so this shows what most trainers ' . $near . ' charge, taken from the prices on their own websites. ';
+            $note = 'We have not found posted prices from ' . $city_h . ' trainers yet, so this shows what most trainers ' . $near . ' charge, taken from the prices on their own websites. ';
         }
         $html .= '<p class="dh-city-prices__note">' . trim($note) . '</p>';
 
