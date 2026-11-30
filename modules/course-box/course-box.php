@@ -190,7 +190,7 @@ class DH_Course_Box {
         $out .= '<p class="dh-cbf__lead">Pick your dog&rsquo;s stage, from a brand-new puppy to a rescue still settling in. Each Tuesday you get one short lesson and one thing to try that week.</p>';
         $out .= '<div class="dh-cbf__inbox"><p class="dh-cbf__inbox-head"><span>Your inbox</span><span class="dh-cbf__for">' . esc_html( $start['label'] ) . '</span></p>';
         $out .= '<ol class="dh-cbf__mails" aria-live="polite">' . $rows . '</ol></div>';
-        $out .= '<ul class="dh-cbf__trust"><li>Free</li><li>One email each Tuesday</li><li>Unsubscribe anytime</li></ul>';
+        $out .= '<ul class="dh-cbf__trust"><li>One email each Tuesday</li><li>Unsubscribe anytime</li><li>No spam</li></ul>';
         $out .= '</div>';
         $out .= '<div class="dh-cbf__form">' . $form;
         $out .= '<p class="dh-cbf__after">Confirm your email, and your first lesson comes Tuesday.</p>';
