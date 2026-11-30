@@ -29,6 +29,7 @@ class DH_Guides_Hub {
 
     public function __construct() {
         add_shortcode( 'dh_guides_hub', array( $this, 'shortcode' ) );
+        add_shortcode( 'dh_partner_card', array( $this, 'partner_card' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
         add_filter( 'bricks/frontend/render_element', array( $this, 'home_tools' ), 11, 2 );
     }
@@ -147,13 +148,26 @@ class DH_Guides_Hub {
         ) );
     }
 
-    private static function ad( $which ) {
+    /**
+     * [dh_partner_card partner="chewy|dunbar" placement="dog-age-calculator"]: the guides page's Chewy or Dunbar sponsor card
+     * on another page, with that page's own click tag. The page it sits on styles the card (classes dh-gh-ad*).
+     */
+    public function partner_card( $atts = array() ) {
+        $atts  = shortcode_atts( array( 'partner' => '', 'placement' => '' ), $atts, 'dh_partner_card' );
+        $place = sanitize_key( $atts['placement'] );
+        if ( ! $place || ! in_array( $atts['partner'], array( 'chewy', 'dunbar' ), true ) ) {
+            return '';
+        }
+        return self::ad( $atts['partner'], $place );
+    }
+
+    private static function ad( $which, $placement = '' ) {
         if ( 'dunbar' === $which ) {
             $brand = 'Dunbar Academy';
             $head  = 'Your first month of online training is free';
             $line  = 'Step-by-step video lessons from vet Dr. Ian Dunbar. $20 a month after that, cancel anytime.';
             $btn   = 'Start your free month';
-            $url   = 'https://www.dunbaracademy.com/bundles/top-dog-academy?ref=e9343c&coupon=trainerfirstmonth&utm_source=goodydoggy&utm_medium=banner&utm_campaign=guides-hub&utm_content=card';
+            $url   = 'https://www.dunbaracademy.com/bundles/top-dog-academy?ref=e9343c&coupon=trainerfirstmonth&utm_source=goodydoggy&utm_medium=banner&utm_campaign=' . ( $placement ? $placement : 'guides-hub' ) . '&utm_content=card';
         } elseif ( 'chewy' === $which ) {
             $c     = self::chewy();
             $brand = 'Chewy';
@@ -161,6 +175,9 @@ class DH_Guides_Hub {
             $line  = $c['line'];
             $btn   = $c['button'];
             $url   = $c['url'];
+            if ( $placement ) {
+                $url = false !== strpos( $url, 'subId1=' ) ? preg_replace( '/subId1=[^&#]*/', 'subId1=' . $placement, $url ) : add_query_arg( 'subId1', $placement, $url );
+            }
         } elseif ( 'lemonade' === $which ) {
             // Lemonade's own "covers more" square, unedited. The link tag is this placement's own, so its clicks report apart from the tools band.
             return '<div class="dh-gh-pic dh-gh-pic--lemonade"><a class="dh-gh-pic__link" data-ad="lemonade" href="' . esc_url( home_url( '/go/lemonade?utm_campaign=guides-hub-adult&afp=guides-hub-adult' ) ) . '" target="_blank" rel="sponsored noopener">'
