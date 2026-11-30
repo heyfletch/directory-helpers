@@ -98,11 +98,21 @@
 #course-signup {
   scroll-margin-top: var(--gd-space-6, 1.5rem);
 }
-.gd2-gl-form-col .dh-cl-private {
-  margin-top: var(--gd-space-4, 1rem);
-  font-size: var(--gd-text-sm, 0.875rem);
-  line-height: 1.5;
-  text-align: center;
+#course-signup .gd2-gl-form-intro,
+#course-signup .gd2-gl-form-foot,
+#course-signup .gd2-gl-form-foot a {
+  color: var(--gd-white, #fff);
+}
+#course-signup .dh-cl-private {
+  margin-top: var(--gd-space-5, 1.25rem);
+}
+#course-signup .dh-cl-private + .gd2-gl-form-foot {
+  margin-top: var(--gd-space-2, 0.5rem);
+}
+.dh-cw-side {
+  display: grid;
+  gap: var(--gd-space-8, 2rem);
+  align-content: start;
 }
 
 @media (max-width: 640px) {
