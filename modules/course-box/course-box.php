@@ -41,6 +41,7 @@ class DH_Course_Box {
 
     public function __construct() {
         add_shortcode( 'dh_course_box', array( $this, 'shortcode' ) );
+        add_shortcode( 'dh_course_weeks', array( $this, 'weeks_shortcode' ) );
         // After the Owner Requests box (priority 10) so the course box lands between it and the slot section.
         add_filter( 'bricks/frontend/render_element', array( $this, 'slot' ), 11, 2 );
         add_filter( 'bricks/frontend/render_element', array( $this, 'guide' ), 11, 2 );
@@ -145,6 +146,59 @@ class DH_Course_Box {
         );
     }
 
+    /** Every week of each course, in send order (pick_lesson.py COURSES), as the course page lists them. */
+    private static function course_weeks() {
+        return array(
+            'young_puppy' => array( 'label' => 'Young puppy', 'button' => 'Start my puppy course', 'weeks' => array(
+                'First week home and a daily rhythm', 'Crate basics', 'A potty schedule that works', 'Biting and mouthing',
+                'Name, attention, and a first sit', 'Socialization', 'Collar, harness, and first leash walks', 'Handling practice',
+                'Alone time', 'Teething and chewing', 'Exercise and mental work', 'Come when called',
+            ) ),
+            'teenage_dog' => array( 'label' => 'Teenage dog', 'button' => 'Start my teenage dog course', 'weeks' => array(
+                'What changes when your dog becomes a teenager', 'Come when called', 'When training progress stalls', 'Leash pulling',
+                'Jumping on people', 'Barking', 'Nervous around people or dogs', 'Alone time',
+                'Exercise and mental work', 'Picking a class or trainer', 'Boarding and who watches your dog', 'One year: recap and graduation',
+            ) ),
+            'adult_dog'   => array( 'label' => 'Adult dog', 'button' => 'Start my adult dog course', 'weeks' => array(
+                'Come when called', 'Jumping on people', 'Next steps: classes and dog sports', 'Leash pulling',
+                'Barking', 'Nervous around people or dogs', 'Alone time', 'Handling practice',
+                'Exercise and mental work', 'Picking a class or trainer', 'Boarding and who watches your dog', 'The AKC Canine Good Citizen test',
+            ) ),
+            'rescue'      => array( 'label' => 'Rescue dog', 'button' => 'Start my rescue dog course', 'weeks' => array(
+                'Give a rescue dog time to settle', 'A routine and a safe spot', 'Potty training an adult rescue', 'Nervous around people or dogs',
+                'Alone time', 'Handling practice', 'Leash pulling', 'Barking',
+                'Come when called', 'Picking a class or trainer', 'Exercise and mental work', 'Boarding and who watches your dog',
+            ) ),
+        );
+    }
+
+    /** Course page: one button per dog, that dog's weeks (5 to 12 folded), and a button that takes the pick to the form. */
+    public function weeks_shortcode() {
+        $courses = self::course_weeks();
+        $out     = '<div class="dh-cw" data-dh-cw>';
+        $out    .= '<div class="dh-cw__picks" role="group" aria-label="Pick your dog">';
+        $first   = true;
+        foreach ( $courses as $key => $c ) {
+            $out  .= '<button type="button" class="dh-cw__pick" data-dog="' . esc_attr( $key ) . '" data-button="' . esc_attr( $c['button'] ) . '" aria-pressed="' . ( $first ? 'true' : 'false' ) . '">' . esc_html( $c['label'] ) . '</button>';
+            $first = false;
+        }
+        $out .= '</div>';
+        $first = true;
+        foreach ( $courses as $key => $c ) {
+            $out .= '<div class="dh-cw__course" data-dog="' . esc_attr( $key ) . '"' . ( $first ? '' : ' hidden' ) . '>';
+            $out .= '<ol class="dh-cw__weeks">';
+            foreach ( $c['weeks'] as $i => $title ) {
+                $out .= '<li class="dh-cw__week' . ( $i >= 4 ? ' dh-cw__week--more' : '' ) . '"><span class="dh-cw__num">Week ' . ( $i + 1 ) . '</span><span class="dh-cw__title">' . esc_html( $title ) . '</span></li>';
+            }
+            $out .= '</ol></div>';
+            $first = false;
+        }
+        $out .= '<button type="button" class="dh-cw__more" aria-expanded="false">Show weeks 5 to 12</button>';
+        $out .= '<p class="dh-cw__go"><a class="gd2-clicker gd2-clicker--brass dh-cw__start" href="#course-signup">' . esc_html( $courses['young_puppy']['button'] ) . '</a></p>';
+        $out .= '</div>';
+        return $out;
+    }
+
     /** Feature layout only: dog type first, plainer labels, and a clearer button, without changing the saved form. */
     public static function feature_form( $form ) {
         if ( (int) $form->id !== self::form_id() || empty( $form->fields['fields'] ) ) {
@@ -187,14 +241,14 @@ class DH_Course_Box {
         $out .= '<div class="dh-cbf__pitch">';
         $out .= '<p class="dh-cbf__eyebrow">Free email course</p>';
         $out .= '<h2 class="dh-cbf__title">Your dog&rsquo;s next good habit starts Tuesday</h2>';
-        $out .= '<p class="dh-cbf__lead">Pick your dog&rsquo;s stage, from a brand-new puppy to a rescue still settling in. Each Tuesday you get one short lesson and one thing to try that week.</p>';
+        $out .= '<p class="dh-cbf__lead">One email a week customized to your dog&rsquo;s stage in life (puppy, teen, adult, or rescue). Learn more about the <a href="' . esc_url( get_permalink( self::LANDING_ID ) ) . '">dog training course</a>.</p>';
         $out .= '<div class="dh-cbf__inbox"><p class="dh-cbf__inbox-head"><span>Your inbox</span><span class="dh-cbf__for">' . esc_html( $start['label'] ) . '</span></p>';
         $out .= '<ol class="dh-cbf__mails" aria-live="polite">' . $rows . '</ol></div>';
         $out .= '<ul class="dh-cbf__trust"><li>One email each Tuesday</li><li>Unsubscribe anytime</li><li>No spam</li></ul>';
         $out .= '</div>';
         $out .= '<div class="dh-cbf__form">' . $form;
         $out .= '<p class="dh-cbf__after">Confirm your email, and your first lesson comes Tuesday.</p>';
-        $out .= '<p class="dh-cbf__source">Based on advice from the American Kennel Club and veterinary behavior experts. <a href="' . esc_url( get_permalink( self::LANDING_ID ) ) . '">See the full course</a></p>';
+        $out .= '<p class="dh-cbf__source">We do not sell your info. This is purely a helpful dog training resource for dog owners.</p>';
         $out .= '</div></div></section>';
         return $out;
     }
@@ -232,6 +286,10 @@ class DH_Course_Box {
     public function landing_assets() {
         if ( is_page( self::LANDING_ID ) || ( is_page() && self::is_guide( get_queried_object_id() ) ) ) {
             $this->enqueue_script();
+        }
+        if ( is_page( self::LANDING_ID ) ) {
+            $dir = __DIR__ . '/assets/';
+            wp_enqueue_style( 'dh-course-weeks', DIRECTORY_HELPERS_URL . 'modules/course-box/assets/course-weeks.css', array(), (string) filemtime( $dir . 'course-weeks.css' ) );
         }
     }
 

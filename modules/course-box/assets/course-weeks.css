@@ -1,0 +1,120 @@
+/* Course page: pick your dog, see that dog's weeks. */
+.dh-cw {
+  display: grid;
+  gap: var(--gd-space-6, 1.5rem);
+  max-width: 58rem;
+}
+.dh-cw__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gd-space-2, 0.5rem);
+}
+.dh-cw__pick {
+  min-height: 44px;
+  padding: 0.55em 1.25em;
+  border: 0;
+  border-radius: var(--gd-radius-pill, 999px);
+  background: var(--gd-white, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--gd-line, #dce0e5);
+  color: var(--gd-ink, #011e32);
+  font: 600 var(--gd-text-base, 1rem) / 1.2
+    var(--gd-font-body, "Lexend", system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+.dh-cw__pick:hover {
+  box-shadow: inset 0 0 0 1.5px var(--gd-blue, #0572bd);
+}
+.dh-cw__pick[aria-pressed="true"] {
+  background: var(--gd-blue, #0572bd);
+  box-shadow: 0 3px 0 var(--gd-blue-deep, #034c7c);
+  color: var(--gd-white, #fff);
+}
+.dh-cw__pick:focus-visible,
+.dh-cw__more:focus-visible {
+  outline: 3px solid var(--gd-yellow, #ffd64f);
+  outline-offset: 2px;
+}
+.dh-cw__weeks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gd-space-3, 0.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-cw__week {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gd-space-3, 0.75rem);
+  margin: 0;
+  padding: var(--gd-space-4, 1rem) var(--gd-space-5, 1.25rem);
+  border-radius: 12px;
+  background: var(--gd-white, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--gd-line, #dce0e5);
+  font-size: var(--gd-text-base, 1rem);
+  line-height: 1.4;
+  color: var(--gd-ink, #011e32);
+}
+.dh-cw__num {
+  flex: none;
+  min-width: 4.4em;
+  font-size: var(--gd-text-sm, 0.875rem);
+  font-weight: 600;
+  color: var(--gd-brass-dark, #806200);
+}
+.dh-cw__title {
+  min-width: 0;
+  text-wrap: pretty;
+}
+.dh-cw:not(.is-open) .dh-cw__week--more {
+  display: none;
+}
+.dh-cw__more {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.55em 1.1em;
+  border: 1.5px dashed var(--gd-blue, #0572bd);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--gd-blue-deep, #034c7c);
+  font: 600 var(--gd-text-base, 1rem) / 1.2
+    var(--gd-font-body, "Lexend", system-ui, sans-serif);
+  cursor: pointer;
+}
+.dh-cw__more::before {
+  content: "+ ";
+}
+.dh-cw.is-open .dh-cw__more::before {
+  content: "\2212  ";
+}
+.dh-cw__go {
+  margin: 0;
+}
+#course-signup {
+  scroll-margin-top: var(--gd-space-6, 1.5rem);
+}
+.gd2-gl-form-col .dh-cl-private {
+  margin-top: var(--gd-space-4, 1rem);
+  font-size: var(--gd-text-sm, 0.875rem);
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .dh-cw__weeks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dh-cw__picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dh-cw__go .gd2-clicker {
+    display: flex;
+    justify-content: center;
+  }
+}

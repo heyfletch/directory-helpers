@@ -98,7 +98,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--rb-blue-deep);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .dh-cbf__lead {
   max-width: 34em;
@@ -210,6 +210,7 @@
 .dh-cbf__trust {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px 20px;
   margin: 0;
   padding: 0;
@@ -340,6 +341,11 @@
 .dh-cbf__source {
   margin-top: 6px;
   font-size: 0.8125rem;
+}
+.dh-cbf__lead a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 .dh-cbf__source a {
   color: var(--rb-blue-deep);
