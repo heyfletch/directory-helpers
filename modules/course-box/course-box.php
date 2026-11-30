@@ -8,8 +8,8 @@
  * - City, state and profile pages: the slim box right after the Owner Requests box, in the same slot.
  * - [dh_course_box placement="..." size="full|slim"] anywhere else.
  *
- * Tracking: puppy_box_view (once, when the box scrolls into view) and puppy_signup (successful submit,
- * before the confirm click) go to GA4 and AnalyticsWP with placement and page_url. The landing page
+ * Tracking: puppy_box_view (once, when the box scrolls into view) and puppy_signup (successful submit)
+ * go to GA4 and AnalyticsWP with placement and page_url. The landing page
  * (LANDING_ID) and the puppy guides carry their own copy of the form; the script tracks those as
  * "landing" and "guide".
  *
@@ -41,7 +41,7 @@ class DH_Course_Box {
 
     public function __construct() {
         add_shortcode( 'dh_course_box', array( $this, 'shortcode' ) );
-        add_shortcode( 'dh_course_weeks', array( $this, 'weeks_shortcode' ) );
+        add_shortcode( 'dh_course_landing', array( $this, 'landing_shortcode' ) );
         // After the Owner Requests box (priority 10) so the course box lands between it and the slot section.
         add_filter( 'bricks/frontend/render_element', array( $this, 'slot' ), 11, 2 );
         add_filter( 'bricks/frontend/render_element', array( $this, 'guide' ), 11, 2 );
@@ -146,57 +146,210 @@ class DH_Course_Box {
         );
     }
 
-    /** Every week of each course, in send order (pick_lesson.py COURSES), as the course page lists them. */
-    private static function course_weeks() {
+    /** Each lesson's real email subject and preview line (n8n lessons table, rendered/lessons-table.json). */
+    private static function lessons() {
         return array(
-            'young_puppy' => array( 'label' => 'Young puppy', 'button' => 'Start my puppy course', 'weeks' => array(
-                'First week home and a daily rhythm', 'Crate basics', 'A potty schedule that works', 'Biting and mouthing',
-                'Name, attention, and a first sit', 'Socialization', 'Collar, harness, and first leash walks', 'Handling practice',
-                'Alone time', 'Teething and chewing', 'Exercise and mental work', 'Come when called',
+            'adolescence-what-changes'            => array( 'Did your dog just become a teenager?', 'Training slipping a little? Keep the basics going.' ),
+            'alone-time'                          => array( 'Teach your dog to relax when you\'re not in the room', 'Start small, while you\'re still home.' ),
+            'barking'                             => array( 'Barking: find the reason first', 'Match the fix to why your dog barks.' ),
+            'biting-and-mouthing'                 => array( 'Those sharp little puppy teeth', 'Mouthing is normal. Here\'s how to point those teeth at a toy instead.' ),
+            'boarding-and-who-watches-your-dog'   => array( 'Leaving town: how to pick a kennel or sitter', 'Visit first and ask about vets.' ),
+            'canine-good-citizen'                 => array( 'A fun goal: the Canine Good Citizen test', 'Ten everyday skills make a polite dog. Here is how to start.' ),
+            'collar-harness-first-walks'          => array( 'Start leash skills at home', 'First walks go better when the gear feels normal.' ),
+            'come-when-called'                    => array( 'Be the best thing your dog can run to', 'Make coming to you the best part of your dog\'s day.' ),
+            'crate-basics'                        => array( 'Turn the crate into your puppy\'s favorite spot', 'A cozy crate makes rest and travel easier for both of you.' ),
+            'exercise-and-mental-work'            => array( 'Brain games and play for a happy dog', 'Movement and mental work work best together.' ),
+            'first-week-home'                     => array( 'Your puppy\'s first week, made simple', 'A daily plan for meals, potty breaks, play, and naps.' ),
+            'handling-and-first-vet-visits'       => array( 'Teach your dog to enjoy being handled', 'Short handling sessions at home make vet visits and grooming easier.' ),
+            'jumping-and-greetings'               => array( 'A better hello than jumping', 'Save the big welcome for four paws on the floor.' ),
+            'leash-pulling'                       => array( 'Stop leash pulling: when the leash goes tight, you stop', 'Your dog pulls because pulling works. Here\'s how to change that.' ),
+            'name-attention-first-sit'            => array( 'Teach your puppy\'s name and a first sit', 'Treats turn "look at me" and "sit" into easy wins.' ),
+            'next-steps-classes-and-sports'       => array( 'Ready for your next adventure together?', 'Canine Good Citizen is a fun next step after the basics.' ),
+            'one-year-recap'                      => array( 'One year old: what you covered and what comes next', 'You finished the Goody Doggy course.' ),
+            'picking-a-class-or-trainer'          => array( 'How to find a trainer you\'ll love', 'Ask about methods and watch a class before you sign up.' ),
+            'potty-schedule'                      => array( 'Potty training, one trip outside at a time', 'Lots of trips outside and quick treats teach your puppy where to go.' ),
+            'rescue-first-days'                   => array( 'Your rescue dog\'s first days home', 'A new home is a lot to take in. Go slow and let trust grow.' ),
+            'rescue-potty-training'               => array( 'Potty training a grown-up rescue', 'Some adult dogs were never taught. A simple routine helps.' ),
+            'rescue-routine-and-safe-space'       => array( 'A cozy spot and a steady routine', 'Days your dog can predict help a nervous dog relax.' ),
+            'socializing-before-full-vaccination' => array( 'Help your puppy get used to the world', 'Calm, happy first meetings with new things.' ),
+            'strangers-and-other-dogs'            => array( 'When your dog gets nervous about people or dogs', 'Let your dog set the pace. Pushing makes it worse.' ),
+            'teething-and-chewing'                => array( 'Teething and chewing: give your puppy the right things to chew', 'Safe chew toys within reach keep shoes and fingers safe.' ),
+            'the-training-slump'                  => array( 'Why your good dog suddenly ignores you', 'A slump is common. A few small habits bring training back.' ),
+        );
+    }
+
+    /** Every week of each course, in send order (pick_lesson.py COURSES). */
+    private static function courses() {
+        return array(
+            'young_puppy' => array( 'label' => 'Young puppy', 'hint' => 'New at home', 'button' => 'Start my puppy course', 'weeks' => array(
+                'first-week-home', 'crate-basics', 'potty-schedule', 'biting-and-mouthing',
+                'name-attention-first-sit', 'socializing-before-full-vaccination', 'collar-harness-first-walks', 'handling-and-first-vet-visits',
+                'alone-time', 'teething-and-chewing', 'exercise-and-mental-work', 'come-when-called',
             ) ),
-            'teenage_dog' => array( 'label' => 'Teenage dog', 'button' => 'Start my teenage dog course', 'weeks' => array(
-                'What changes when your dog becomes a teenager', 'Come when called', 'When training progress stalls', 'Leash pulling',
-                'Jumping on people', 'Barking', 'Nervous around people or dogs', 'Alone time',
-                'Exercise and mental work', 'Picking a class or trainer', 'Boarding and who watches your dog', 'One year: recap and graduation',
+            'teenage_dog' => array( 'label' => 'Teenage dog', 'hint' => 'Training slipping', 'button' => 'Start my teenage dog course', 'weeks' => array(
+                'adolescence-what-changes', 'come-when-called', 'the-training-slump', 'leash-pulling',
+                'jumping-and-greetings', 'barking', 'strangers-and-other-dogs', 'alone-time',
+                'exercise-and-mental-work', 'picking-a-class-or-trainer', 'boarding-and-who-watches-your-dog', 'one-year-recap',
             ) ),
-            'adult_dog'   => array( 'label' => 'Adult dog', 'button' => 'Start my adult dog course', 'weeks' => array(
-                'Come when called', 'Jumping on people', 'Next steps: classes and dog sports', 'Leash pulling',
-                'Barking', 'Nervous around people or dogs', 'Alone time', 'Handling practice',
-                'Exercise and mental work', 'Picking a class or trainer', 'Boarding and who watches your dog', 'The AKC Canine Good Citizen test',
+            'adult_dog'   => array( 'label' => 'Adult dog', 'hint' => 'Ready for more', 'button' => 'Start my adult dog course', 'weeks' => array(
+                'come-when-called', 'jumping-and-greetings', 'next-steps-classes-and-sports', 'leash-pulling',
+                'barking', 'strangers-and-other-dogs', 'alone-time', 'handling-and-first-vet-visits',
+                'exercise-and-mental-work', 'picking-a-class-or-trainer', 'boarding-and-who-watches-your-dog', 'canine-good-citizen',
             ) ),
-            'rescue'      => array( 'label' => 'Rescue dog', 'button' => 'Start my rescue dog course', 'weeks' => array(
-                'Give a rescue dog time to settle', 'A routine and a safe spot', 'Potty training an adult rescue', 'Nervous around people or dogs',
-                'Alone time', 'Handling practice', 'Leash pulling', 'Barking',
-                'Come when called', 'Picking a class or trainer', 'Exercise and mental work', 'Boarding and who watches your dog',
+            'rescue'      => array( 'label' => 'Rescue dog', 'hint' => 'Still settling in', 'button' => 'Start my rescue dog course', 'weeks' => array(
+                'rescue-first-days', 'rescue-routine-and-safe-space', 'rescue-potty-training', 'strangers-and-other-dogs',
+                'alone-time', 'handling-and-first-vet-visits', 'leash-pulling', 'barking',
+                'come-when-called', 'picking-a-class-or-trainer', 'exercise-and-mental-work', 'boarding-and-who-watches-your-dog',
             ) ),
         );
     }
 
-    /** Course page: one button per dog, that dog's weeks (5 to 12 folded), and a button that takes the pick to the form. */
-    public function weeks_shortcode() {
-        $courses = self::course_weeks();
-        $out     = '<div class="dh-cw" data-dh-cw>';
-        $out    .= '<div class="dh-cw__picks" role="group" aria-label="Pick your dog">';
-        $first   = true;
-        foreach ( $courses as $key => $c ) {
-            $out  .= '<button type="button" class="dh-cw__pick" data-dog="' . esc_attr( $key ) . '" data-button="' . esc_attr( $c['button'] ) . '" aria-pressed="' . ( $first ? 'true' : 'false' ) . '">' . esc_html( $c['label'] ) . '</button>';
-            $first = false;
+    /** Course page form: the homepage order and labels, with a button that names the course once a dog is picked. */
+    public static function landing_form( $form ) {
+        $form = self::feature_form( $form );
+        if ( (int) $form->id === self::form_id() && ! empty( $form->fields['submitButton'] ) ) {
+            $form->fields['submitButton']['settings']['button_ui']['text'] = 'Start my course';
         }
-        $out .= '</div>';
-        $first = true;
+        return $form;
+    }
+
+    /** The whole course page (LANDING_ID): sign-up, every week of every course, what an email holds, questions. */
+    public function landing_shortcode() {
+        $form_id = self::form_id();
+        if ( ! $form_id ) {
+            return '';
+        }
+        self::$rendered = true;
+
+        $lessons = self::lessons();
+        $courses = self::courses();
+        $data    = array();
         foreach ( $courses as $key => $c ) {
-            $out .= '<div class="dh-cw__course" data-dog="' . esc_attr( $key ) . '"' . ( $first ? '' : ' hidden' ) . '>';
-            $out .= '<ol class="dh-cw__weeks">';
-            foreach ( $c['weeks'] as $i => $title ) {
-                $out .= '<li class="dh-cw__week' . ( $i >= 4 ? ' dh-cw__week--more' : '' ) . '"><span class="dh-cw__num">Week ' . ( $i + 1 ) . '</span><span class="dh-cw__title">' . esc_html( $title ) . '</span></li>';
+            $first = array();
+            foreach ( array_slice( $c['weeks'], 0, 3 ) as $slug ) {
+                $first[] = $lessons[ $slug ];
             }
-            $out .= '</ol></div>';
-            $first = false;
+            $data[ $key ] = array( 'label' => $c['label'], 'button' => $c['button'], 'first' => $first );
         }
-        $out .= '<button type="button" class="dh-cw__more" aria-expanded="false">Show weeks 5 to 12</button>';
-        $out .= '<p class="dh-cw__go"><a class="gd2-clicker gd2-clicker--brass dh-cw__start" href="#course-signup">' . esc_html( $courses['young_puppy']['button'] ) . '</a></p>';
-        $out .= '</div>';
-        return $out;
+        $start = $courses['young_puppy'];
+
+        add_filter( 'fluentform/rendering_form', array( __CLASS__, 'landing_form' ), 20 );
+        $form = do_shortcode( '[fluentform id="' . $form_id . '"]' );
+        remove_filter( 'fluentform/rendering_form', array( __CLASS__, 'landing_form' ), 20 );
+
+        $o  = '<div class="dh-cl" data-dh-cl data-dog="young_puppy" data-courses="' . esc_attr( wp_json_encode( $data ) ) . '">';
+
+        // Hero: the promise, the sign-up form, and the first three emails for the picked dog.
+        $o .= '<section class="dh-cl-hero"><div class="dh-cl__wrap dh-cl-hero__grid">';
+        $o .= '<div class="dh-cl-hero__pitch">';
+        $o .= '<h1 class="dh-cl-hero__title">Know what to work on with your dog <em>this week</em></h1>';
+        $o .= '<p class="dh-cl-hero__lede">A free 12-week dog training course by email. You get one short lesson every Tuesday, picked for your young puppy, teenage dog, adult dog, or rescue dog.</p>';
+        $o .= '<ul class="dh-cl-hero__facts"><li>A brief lesson every Tuesday</li><li>One-click unsubscribe</li><li>No-spam guarantee</li></ul>';
+        $o .= '</div>';
+
+        $o .= '<div class="dh-cl-hero__signup" id="course-signup"><div class="dh-rb dh-cb dh-cb--feature dh-cl-card">';
+        $o .= '<h2 class="dh-cl-card__title">Start your free course</h2>';
+        $o .= '<p class="dh-cl-card__sub">Pick your dog and add your email. Your welcome email comes right away.</p>';
+        $o .= $form;
+        $o .= '<p class="dh-cl-card__fine">We do not sell your info. This is purely a helpful dog training resource for dog owners.</p>';
+        $o .= '<p class="dh-cl-card__fine">Read how we handle your data in our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">Privacy Policy</a>.</p>';
+        $o .= '</div></div>';
+
+        $o .= '<div class="dh-cl-peek">';
+        $o .= '<p class="dh-cl-peek__head"><span>Your first three Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>' . esc_html( $start['label'] ) . '</b></p>';
+        $o .= '<ol class="dh-cl-peek__list" aria-live="polite">';
+        foreach ( array_slice( $start['weeks'], 0, 3 ) as $i => $slug ) {
+            $o .= '<li class="dh-cl-note"><span class="dh-cl-note__icon" aria-hidden="true"></span><span class="dh-cl-note__text"><span class="dh-cl-note__top"><b>Goody Doggy</b><em>Week ' . ( $i + 1 ) . '</em></span>'
+                . '<span class="dh-cl-note__subj">' . esc_html( $lessons[ $slug ][0] ) . '</span><span class="dh-cl-note__prev">' . esc_html( $lessons[ $slug ][1] ) . '</span></span></li>';
+        }
+        $o .= '</ol>';
+        $o .= '<p class="dh-cl-peek__more"><a href="#course-weeks">See all 12 weeks</a></p>';
+        $o .= '</div>';
+        $o .= '</div></section>';
+
+        // Every week of every course.
+        $o .= '<section class="dh-cl-weeks" id="course-weeks"><div class="dh-cl__wrap">';
+        $o .= '<div class="dh-cl-weeks__head"><h2 class="dh-cl__h2">See all 12 weeks of your dog&rsquo;s course</h2>';
+        $o .= '<p class="dh-cl__sub">These are the real email subject lines. One comes each Tuesday.</p></div>';
+        $o .= '<div class="dh-cl-tabs" role="group" aria-label="Pick your dog">';
+        foreach ( $courses as $key => $c ) {
+            $o .= '<button type="button" class="dh-cl-tab" data-cl-dog="' . esc_attr( $key ) . '" aria-pressed="' . ( 'young_puppy' === $key ? 'true' : 'false' ) . '"><span class="dh-cl-tab__name">' . esc_html( $c['label'] ) . '</span><span class="dh-cl-tab__hint">' . esc_html( $c['hint'] ) . '</span></button>';
+        }
+        $o .= '</div>';
+        foreach ( $courses as $key => $c ) {
+            $o .= '<div class="dh-cl-path" data-cl-panel="' . esc_attr( $key ) . '"' . ( 'young_puppy' === $key ? '' : ' hidden' ) . '>';
+            foreach ( array_chunk( $c['weeks'], 4 ) as $m => $chunk ) {
+                $from = $m * 4 + 1;
+                $o   .= '<div class="dh-cl-month"><h3 class="dh-cl-month__name">Weeks ' . $from . ' to ' . ( $from + 3 ) . '</h3><ol class="dh-cl-month__weeks" start="' . $from . '">';
+                foreach ( $chunk as $n => $slug ) {
+                    $week = $from + $n;
+                    $o   .= '<li class="dh-cl-week" style="--i:' . ( $week - 1 ) . '"><span class="dh-cl-week__num"><span class="dh-cl-sr">Week </span>' . $week . '</span>'
+                        . '<span class="dh-cl-week__text"><span class="dh-cl-week__subj">' . esc_html( $lessons[ $slug ][0] ) . '</span><span class="dh-cl-week__prev">' . esc_html( $lessons[ $slug ][1] ) . '</span></span></li>';
+                }
+                $o .= '</ol></div>';
+            }
+            $o .= '</div>';
+        }
+        $o .= '<p class="dh-cl-weeks__go"><a class="dh-cl-btn dh-cl-btn--yellow" href="#course-signup" data-cl-go data-cl-cta>' . esc_html( $start['button'] ) . '</a><span class="dh-cl-weeks__note">Your first lesson comes Tuesday.</span></p>';
+        $o .= '</div></section>';
+
+        // What one email holds, shown on a real lesson.
+        $o .= '<section class="dh-cl-inside"><div class="dh-cl__wrap dh-cl-inside__grid">';
+        $o .= '<div class="dh-cl-inside__copy"><h2 class="dh-cl__h2">What each Tuesday email has</h2>';
+        $o .= '<ol class="dh-cl-points">';
+        $o .= '<li><span class="dh-cl-pin" aria-hidden="true">1</span><span><b>One short lesson</b>Written in plain words.</span></li>';
+        $o .= '<li><span class="dh-cl-pin" aria-hidden="true">2</span><span><b>One thing to try</b>Something to do with your dog that week.</span></li>';
+        $o .= '<li><span class="dh-cl-pin" aria-hidden="true">3</span><span><b>Trainers near you</b>Up to three trainers from the Goody Doggy directory near your ZIP code who work on that week&rsquo;s topic, if you added a ZIP code.</span></li>';
+        $o .= '</ol>';
+        $o .= '<p class="dh-cl-source"><b>Where the advice comes from</b>Each lesson is based on advice from the American Kennel Club and the American Veterinary Society of Animal Behavior.</p>';
+        $o .= '</div>';
+        $o .= '<figure class="dh-cl-mail">';
+        $o .= '<div class="dh-cl-mail__sheet">';
+        $o .= '<p class="dh-cl-mail__from"><span class="dh-cl-note__icon" aria-hidden="true"></span><span><b>Goody Doggy</b><em>Your puppy&rsquo;s first week, made simple</em></span><i>Tuesday</i></p>';
+        $o .= '<p class="dh-cl-mail__band">Goody Doggy training course <span>Young puppy, Week 1</span></p>';
+        $o .= '<div class="dh-cl-mail__body">';
+        $o .= '<div class="dh-cl-mail__part dh-cl-mail__part--lesson"><span class="dh-cl-pin" aria-hidden="true">1</span>';
+        $o .= '<h3>Your puppy&rsquo;s first week, made simple</h3>';
+        $o .= '<p>Those first days with a new puppy are sweet and a little bit wild. A simple plan makes them easier on you both.</p>';
+        $o .= '<p class="dh-cl-mail__label">Set up your puppy&rsquo;s day</p>';
+        $o .= '<ol><li><b>Start with a potty trip</b>First thing in the morning, take your puppy outside. Make time to play once your puppy is done.</li>';
+        $o .= '<li><b>Feed at the same times every day</b>Young puppies eat three times a day. Feed them when you eat your own meals, and pick up the bowl after 15 minutes.</li>';
+        $o .= '<li><b>Go outside right after meals</b>Take a trip out after naps and play time, too.</li></ol></div>';
+        $o .= '<div class="dh-cl-mail__part dh-cl-mail__part--try"><span class="dh-cl-pin" aria-hidden="true">2</span><b>Your one thing to try this week</b>';
+        $o .= '<p>Grab one sheet of paper and write out your puppy&rsquo;s day: meal times, potty breaks, play, naps, and bedtime. Stick it on the fridge and follow it all week.</p></div>';
+        $o .= '<div class="dh-cl-mail__part dh-cl-mail__part--near"><span class="dh-cl-pin" aria-hidden="true">3</span><b>Puppy trainers near you</b>';
+        $o .= '<p>Up to three trainers near your ZIP code go here.</p></div>';
+        $o .= '</div></div>';
+        $o .= '<figcaption>Part of a real lesson: Week 1 of the young puppy course.</figcaption>';
+        $o .= '</figure>';
+        $o .= '</div></section>';
+
+        // Questions.
+        $faq = array(
+            array( 'Does the course cost anything?', 'No. The course is free.' ),
+            array( 'How long is the course?', 'Twelve weeks. One lesson comes each Tuesday.' ),
+            array( 'When do the emails come?', 'Your welcome email comes right after you sign up. Lessons come on Tuesdays, starting the first Tuesday after you sign up.' ),
+            array( 'What if I picked the wrong course?', 'Every email has a link to switch courses. Your new course starts over at Week 1.' ),
+            array( 'How do I stop the emails?', 'Every email has an unsubscribe link.' ),
+            array( 'Do you sell my info?', 'No. We do not sell your info. This is purely a helpful dog training resource for dog owners.' ),
+        );
+        $o  .= '<section class="dh-cl-faq"><div class="dh-cl__wrap dh-cl-faq__grid"><h2 class="dh-cl__h2">Questions</h2><dl class="dh-cl-faq__list">';
+        foreach ( $faq as $qa ) {
+            $o .= '<div class="dh-cl-faq__item"><dt>' . esc_html( $qa[0] ) . '</dt><dd>' . esc_html( $qa[1] ) . '</dd></div>';
+        }
+        $o .= '</dl></div></section>';
+
+        // Close: pick a dog, land on the form with that course ready.
+        $o .= '<section class="dh-cl-close"><div class="dh-cl__wrap dh-cl-close__grid">';
+        $o .= '<div><h2 class="dh-cl__h2">Which dog is yours?</h2><p class="dh-cl__sub">Pick one. The sign-up form opens with your course ready.</p></div>';
+        $o .= '<div class="dh-cl-close__picks">';
+        foreach ( $courses as $key => $c ) {
+            $o .= '<a class="dh-cl-btn dh-cl-btn--blue" href="#course-signup" data-cl-go data-cl-dog="' . esc_attr( $key ) . '">' . esc_html( $c['label'] ) . '</a>';
+        }
+        $o .= '</div></div></section>';
+
+        $o .= '</div>';
+        return $o;
     }
 
     /** Feature layout only: dog type first, plainer labels, and a clearer button, without changing the saved form. */
@@ -284,12 +437,14 @@ class DH_Course_Box {
     }
 
     public function landing_assets() {
-        if ( is_page( self::LANDING_ID ) || ( is_page() && self::is_guide( get_queried_object_id() ) ) ) {
-            $this->enqueue_script();
-        }
         if ( is_page( self::LANDING_ID ) ) {
+            $this->enqueue();
             $dir = __DIR__ . '/assets/';
-            wp_enqueue_style( 'dh-course-weeks', DIRECTORY_HELPERS_URL . 'modules/course-box/assets/course-weeks.css', array(), (string) filemtime( $dir . 'course-weeks.css' ) );
+            $url = DIRECTORY_HELPERS_URL . 'modules/course-box/assets/';
+            wp_enqueue_style( 'dh-course-landing', $url . 'course-landing.css', array( 'dh-course-box' ), (string) filemtime( $dir . 'course-landing.css' ) );
+            wp_enqueue_script( 'dh-course-landing', $url . 'course-landing.js', array( 'dh-course-box' ), (string) filemtime( $dir . 'course-landing.js' ), true );
+        } elseif ( is_page() && self::is_guide( get_queried_object_id() ) ) {
+            $this->enqueue_script();
         }
     }
 

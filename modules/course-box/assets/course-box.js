@@ -1,7 +1,7 @@
 /**
  * Free training course signup tracking.
  * puppy_box_view: once per box, when it scrolls into view.
- * puppy_signup: a successful Fluent Forms submit of the course form (before the confirm click).
+ * puppy_signup: a successful Fluent Forms submit of the course form.
  * Both go to GA4 (gtag, queued in dataLayer) and AnalyticsWP with placement and page_url.
  * Forms with no [data-dh-cb] wrapper (landing page, puppy guides) use the page placement from PHP.
  */
@@ -131,95 +131,10 @@
     });
   }
 
-  /* Course page: the dog buttons show that dog's weeks and pick the same dog in the form. */
-  function watchCourseWeeks() {
-    var box = document.querySelector("[data-dh-cw]");
-    if (!box) {
-      return;
-    }
-    var picks = box.querySelectorAll(".dh-cw__pick");
-    var courses = box.querySelectorAll(".dh-cw__course");
-    var more = box.querySelector(".dh-cw__more");
-    var go = box.querySelector(".dh-cw__start");
-    var labels = {};
-    Array.prototype.forEach.call(picks, function (b) {
-      labels[b.getAttribute("data-dog")] = b.getAttribute("data-button");
-    });
-
-    function show(dog, fromForm) {
-      if (!labels[dog]) {
-        return;
-      }
-      Array.prototype.forEach.call(picks, function (b) {
-        b.setAttribute(
-          "aria-pressed",
-          b.getAttribute("data-dog") === dog ? "true" : "false",
-        );
-      });
-      Array.prototype.forEach.call(courses, function (c) {
-        c.hidden = c.getAttribute("data-dog") !== dog;
-      });
-      if (go) {
-        go.textContent = labels[dog];
-      }
-      var forms = courseForms();
-      for (var i = 0; i < forms.length; i++) {
-        var radio = forms[i].querySelector(
-          'input[name="dog_type"][value="' + dog + '"]',
-        );
-        if (radio && !fromForm && !radio.checked) {
-          radio.checked = true;
-          radio.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        var btn = forms[i].querySelector('button[type="submit"]');
-        if (btn) {
-          btn.textContent = labels[dog];
-          btn.setAttribute("aria-label", labels[dog]);
-        }
-      }
-    }
-
-    Array.prototype.forEach.call(picks, function (b) {
-      b.addEventListener("click", function () {
-        show(b.getAttribute("data-dog"), false);
-      });
-    });
-    document.addEventListener("change", function (e) {
-      var t = e.target;
-      if (t && t.name === "dog_type" && t.checked) {
-        show(t.value, true);
-      }
-    });
-    if (more) {
-      more.addEventListener("click", function () {
-        var open = box.classList.toggle("is-open");
-        more.setAttribute("aria-expanded", open ? "true" : "false");
-        more.textContent = open ? "Hide weeks 5 to 12" : "Show weeks 5 to 12";
-      });
-    }
-    if (go) {
-      go.addEventListener("click", function () {
-        var on = box.querySelector('.dh-cw__pick[aria-pressed="true"]');
-        if (on) {
-          show(on.getAttribute("data-dog"), false);
-        }
-        var email = document.querySelector(
-          '#course-signup input[type="email"]',
-        );
-        if (email) {
-          setTimeout(function () {
-            email.focus({ preventScroll: true });
-          }, 400);
-        }
-      });
-    }
-  }
-
   function start() {
     watchViews();
     watchSubmits();
     watchPicks();
-    watchCourseWeeks();
   }
 
   if (document.readyState === "loading") {
