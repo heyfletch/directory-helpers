@@ -1,9 +1,10 @@
 /* Home page row: the four calculator and cost pages as tool cards on Sky. Stands alone on the home page, so it uses the theme's own tokens. */
-.dh-ht {
+/* The theme pads every section in main; this band sets its own so the cards sit on the page's content width. */
+.brx-body main > section.dh-ht {
   --ht-pad: clamp(3rem, 6vw, 5.4rem);
   --ht-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  margin-bottom: var(--ht-pad);
-  padding-block: var(--ht-pad);
+  margin: 0;
+  padding: var(--ht-pad) 0;
   background: var(--gd-sky, #dcf1fe);
   font-family: var(--gd-font-body, "Lexend", system-ui, sans-serif);
 }
