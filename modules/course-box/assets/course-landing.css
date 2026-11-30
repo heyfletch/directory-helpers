@@ -322,6 +322,7 @@
 }
 .dh-cl .dh-cl-peek__more {
   margin-top: 1rem;
+  text-align: center;
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -993,6 +994,9 @@ body:has(.dh-cl) #brx-footer > .gd2-site-footer {
 
 /* ---- Phone ---- */
 @media (max-width: 640px) {
+  .dh-cl .dh-cl-peek__head {
+    justify-content: center;
+  }
   .dh-cl .dh-cl-note:nth-child(2) {
     margin-inline: 0.5rem;
   }

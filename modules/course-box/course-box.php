@@ -279,7 +279,7 @@ class DH_Course_Box {
         $o .= '</div></div>';
 
         $o .= '<div class="dh-cl-peek">';
-        $o .= '<p class="dh-cl-peek__head"><span>Your first three Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>Example: ' . esc_html( $start['label'] ) . '</b></p>';
+        $o .= '<p class="dh-cl-peek__head"><span>Your first 3 Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>Example: ' . esc_html( $start['label'] ) . '</b></p>';
         $o .= '<ol class="dh-cl-peek__list" aria-live="polite">';
         foreach ( array_slice( $start['weeks'], 0, 3 ) as $i => $slug ) {
             $o .= '<li class="dh-cl-note"><span class="dh-cl-note__icon" aria-hidden="true"></span><span class="dh-cl-note__text"><span class="dh-cl-note__top"><b>Goody Doggy</b><em>Week ' . ( $i + 1 ) . '</em></span>'
