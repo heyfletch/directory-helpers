@@ -258,6 +258,12 @@
     background-color 0.16s var(--cl-ease),
     color 0.16s var(--cl-ease);
 }
+/* The whole row is the link, so the disc and the arrow never take the click. */
+.dh-gh .dh-gh-guide__num,
+.dh-gh .dh-gh-guide__go,
+.dh-gh .dh-gh-tool__go {
+  pointer-events: none;
+}
 .dh-gh .dh-gh-guide__go svg,
 .dh-gh .dh-gh-tool__go svg {
   width: 18px;
