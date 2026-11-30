@@ -540,6 +540,14 @@
   .dh-gh .dh-gh-jump__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Two tabs across a phone leave room for the dog's name only. */
+  .dh-gh .dh-gh-jump__count {
+    display: none;
+  }
+  .brx-body .dh-gh a.dh-gh-jump__tab {
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
   .dh-gh .dh-gh-jump__more {
     text-align: center;
   }
