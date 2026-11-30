@@ -383,6 +383,44 @@
   box-shadow: 0 3px 0 #0b1f5c;
 }
 
+/* ---- Sponsor creatives: a partner's own image under a section's button, with the Sponsored line centered on it ---- */
+.dh-gh .dh-gh-pic {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+}
+.dh-gh .dh-gh-pic--dunbar {
+  width: 100%;
+}
+.brx-body .dh-gh a.dh-gh-pic__link {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  border-radius: 18px;
+}
+.dh-gh .dh-gh-pic img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.dh-gh .dh-gh-pic--lemonade img {
+  width: 300px;
+}
+.dh-gh .dh-gh-pic--dunbar img {
+  width: 100%;
+  border-radius: 18px;
+}
+.dh-gh .dh-gh-pic__wide {
+  display: none;
+}
+.dh-gh .dh-gh-pic__tag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--cl-slate);
+}
+
 /* ---- Calculators and costs, with the Lemonade creative as supplied ---- */
 .dh-gh .dh-gh-tools {
   padding: var(--cl-band) 0;
@@ -555,6 +593,15 @@
   .dh-gh .dh-gh-stage__head .dh-cl__sub {
     max-width: 44ch;
   }
+  .dh-gh .dh-gh-pic {
+    margin-inline: auto;
+  }
+  .dh-gh .dh-gh-pic__narrow {
+    display: none;
+  }
+  .dh-gh .dh-gh-pic__wide {
+    display: block;
+  }
 }
 
 /* ---- Phone ---- */
@@ -596,6 +643,12 @@
   }
   .dh-gh .dh-gh-ad__btn {
     justify-self: stretch;
+  }
+  .dh-gh .dh-gh-pic__narrow {
+    display: block;
+  }
+  .dh-gh .dh-gh-pic__wide {
+    display: none;
   }
   .dh-gh .dh-gh-tools__list {
     grid-template-columns: minmax(0, 1fr);

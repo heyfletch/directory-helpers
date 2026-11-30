@@ -80,7 +80,7 @@ class DH_Guides_Hub {
                 'id'     => 'adult-dog-guides',
                 'h2'     => 'Adult dog training guides',
                 'sub'    => 'Help with barking, alone time, and nervous greetings, plus what to try after the basics.',
-                'ad'     => '',
+                'ad'     => 'lemonade',
                 'guides' => array(
                     'barking'                       => array( 'How to stop excessive dog barking', 'Find the reason your dog barks, then match the fix.', 5 ),
                     'strangers-and-other-dogs'      => $strangers,
@@ -92,7 +92,7 @@ class DH_Guides_Hub {
                 'id'     => 'rescue-dog-guides',
                 'h2'     => 'Rescue dog training guides',
                 'sub'    => 'Start with the first weeks home. The next three guides help a rescue dog settle in.',
-                'ad'     => '',
+                'ad'     => 'dunbar-start',
                 'guides' => array(
                     'rescue-dog-first-weeks'        => array( 'Bringing home a rescue dog', 'The 3-3-3 guide, a calm routine, and a safe spot for your new dog.', 6 ),
                     'strangers-and-other-dogs'      => $strangers,
@@ -137,6 +137,19 @@ class DH_Guides_Hub {
             $line  = $c['line'];
             $btn   = $c['button'];
             $url   = $c['url'];
+        } elseif ( 'lemonade' === $which ) {
+            // Lemonade's own "covers more" square, unedited. The link tag is this placement's own, so its clicks report apart from the tools band.
+            return '<div class="dh-gh-pic dh-gh-pic--lemonade"><a class="dh-gh-pic__link" data-ad="lemonade" href="' . esc_url( home_url( '/go/lemonade?utm_campaign=guides-hub-adult&afp=guides-hub-adult' ) ) . '" target="_blank" rel="sponsored noopener">'
+                . '<img src="' . esc_url( content_url( 'uploads/lemonade-pet-covers-more.jpg' ) ) . '" width="300" height="300" alt="Lemonade: pet insurance covers more than you think. Blood tests, X-rays, surgery, prescription meds and more." loading="lazy" decoding="async"></a>'
+                . '<p class="dh-gh-pic__tag">Sponsored</p></div>';
+        } elseif ( 'dunbar-start' === $which ) {
+            // The Dunbar "start" banner from the profile pages: the phone cut in the narrow column and on phones, the wide cut on tablets.
+            $url = 'https://www.dunbaracademy.com/bundles/top-dog-academy?ref=e9343c&coupon=trainerfirstmonth&utm_source=goodydoggy&utm_medium=banner&utm_campaign=guides-hub-rescue&utm_content=start';
+            $alt = 'First month free. Teach your dog to stop pulling and barking with video lessons from vet Dr. Ian Dunbar. $20 a month after that. 30-day money-back guarantee.';
+            return '<div class="dh-gh-pic dh-gh-pic--dunbar"><a class="dh-gh-pic__link" data-ad="dunbar-start" href="' . esc_url( $url ) . '" target="_blank" rel="sponsored noopener">'
+                . '<img class="dh-gh-pic__narrow" src="' . esc_url( content_url( 'uploads/dunbar-start-mobile-v4.png' ) ) . '" width="656" height="360" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async">'
+                . '<img class="dh-gh-pic__wide" src="' . esc_url( content_url( 'uploads/dunbar-start-desktop-v4.png' ) ) . '" width="1280" height="420" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"></a>'
+                . '<p class="dh-gh-pic__tag">Sponsored</p></div>';
         } else {
             return '';
         }
