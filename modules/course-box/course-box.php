@@ -158,7 +158,7 @@ class DH_Course_Box {
             'collar-harness-first-walks'          => array( 'Start leash skills at home', 'First walks go better when the gear feels normal.' ),
             'come-when-called'                    => array( 'Be the best thing your dog can run to', 'Make coming to you the best part of your dog\'s day.' ),
             'crate-basics'                        => array( 'Turn the crate into your puppy\'s favorite spot', 'A cozy crate makes rest and travel easier for both of you.' ),
-            'exercise-and-mental-work'            => array( 'Brain games and play for a happy dog', 'Movement and mental work work best together.' ),
+            'exercise-and-mental-work'            => array( 'Brain games and play for a happy dog', 'Movement and mental work go best together.' ),
             'first-week-home'                     => array( 'Your puppy\'s first week, made simple', 'A daily plan for meals, potty breaks, play, and naps.' ),
             'handling-and-first-vet-visits'       => array( 'Teach your dog to enjoy being handled', 'Short handling sessions at home make vet visits and grooming easier.' ),
             'jumping-and-greetings'               => array( 'A better hello than jumping', 'Save the big welcome for four paws on the floor.' ),
@@ -207,7 +207,18 @@ class DH_Course_Box {
     /** Course page form: the homepage order and labels, with a button that names the course once a dog is picked. */
     public static function landing_form( $form ) {
         $form = self::feature_form( $form );
-        if ( (int) $form->id === self::form_id() && ! empty( $form->fields['submitButton'] ) ) {
+        if ( (int) $form->id !== self::form_id() || empty( $form->fields['fields'] ) ) {
+            return $form;
+        }
+        $short = array( 'zip' => 'ZIP code', 'dog_name' => 'Dog\'s name' );
+        foreach ( $form->fields['fields'] as $i => $field ) {
+            $name = isset( $field['attributes']['name'] ) ? $field['attributes']['name'] : '';
+            if ( isset( $short[ $name ] ) ) {
+                $form->fields['fields'][ $i ]['settings']['label']         = $short[ $name ];
+                $form->fields['fields'][ $i ]['attributes']['placeholder'] = 'Optional';
+            }
+        }
+        if ( ! empty( $form->fields['submitButton'] ) ) {
             $form->fields['submitButton']['settings']['button_ui']['text'] = 'Start my course';
         }
         return $form;
@@ -243,20 +254,22 @@ class DH_Course_Box {
         $o .= '<section class="dh-cl-hero"><div class="dh-cl__wrap dh-cl-hero__grid">';
         $o .= '<div class="dh-cl-hero__pitch">';
         $o .= '<h1 class="dh-cl-hero__title">Know what to work on with your dog <em>this week</em></h1>';
-        $o .= '<p class="dh-cl-hero__lede">A free 12-week dog training course by email. You get one short lesson every Tuesday, picked for your young puppy, teenage dog, adult dog, or rescue dog.</p>';
+        $o .= '<p class="dh-cl-hero__lede">A free 12-week dog training course by email. <span class="dh-cl-hero__more">You get one short lesson every Tuesday, picked for your young puppy, teenage dog, adult dog, or rescue dog.</span></p>';
         $o .= '<ul class="dh-cl-hero__facts"><li>A brief lesson every Tuesday</li><li>One-click unsubscribe</li><li>No-spam guarantee</li></ul>';
+        $o .= '<p class="dh-cl-hero__source">Each lesson is based on advice from the American Kennel Club and the American Veterinary Society of Animal Behavior.</p>';
         $o .= '</div>';
 
         $o .= '<div class="dh-cl-hero__signup" id="course-signup"><div class="dh-rb dh-cb dh-cb--feature dh-cl-card">';
         $o .= '<h2 class="dh-cl-card__title">Start your free course</h2>';
         $o .= '<p class="dh-cl-card__sub">Pick your dog and add your email. Your welcome email comes right away.</p>';
         $o .= $form;
+        $o .= '<p class="dh-cl-card__fine dh-cl-card__fine--source">Each lesson is based on advice from the American Kennel Club and the American Veterinary Society of Animal Behavior.</p>';
         $o .= '<p class="dh-cl-card__fine">We do not sell your info. This is purely a helpful dog training resource for dog owners.</p>';
         $o .= '<p class="dh-cl-card__fine">Read how we handle your data in our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">Privacy Policy</a>.</p>';
         $o .= '</div></div>';
 
         $o .= '<div class="dh-cl-peek">';
-        $o .= '<p class="dh-cl-peek__head"><span>Your first three Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>' . esc_html( $start['label'] ) . '</b></p>';
+        $o .= '<p class="dh-cl-peek__head"><span>Your first three Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>Example: ' . esc_html( $start['label'] ) . '</b></p>';
         $o .= '<ol class="dh-cl-peek__list" aria-live="polite">';
         foreach ( array_slice( $start['weeks'], 0, 3 ) as $i => $slug ) {
             $o .= '<li class="dh-cl-note"><span class="dh-cl-note__icon" aria-hidden="true"></span><span class="dh-cl-note__text"><span class="dh-cl-note__top"><b>Goody Doggy</b><em>Week ' . ( $i + 1 ) . '</em></span>'

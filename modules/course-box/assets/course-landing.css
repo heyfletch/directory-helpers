@@ -224,6 +224,18 @@
   background: var(--cl-yellow);
 }
 
+.dh-cl .dh-cl-hero__source {
+  max-width: 34rem;
+  margin-top: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #fff;
+}
+.dh-cl .dh-cl-card__fine--source {
+  display: none;
+}
+
 /* The first three emails, as they land */
 .dh-cl .dh-cl-peek__head {
   display: flex;
@@ -298,13 +310,11 @@
   line-height: 1.3;
 }
 .dh-cl .dh-cl-note__prev {
-  overflow: hidden;
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.45;
   color: var(--cl-slate);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: pretty;
 }
 .dh-cl .dh-cl-peek__more {
   margin-top: 1rem;
@@ -343,6 +353,28 @@
   line-height: 1.5;
   color: var(--cl-slate);
 }
+/* Field and dog-card edges dark enough to see on white (3:1). */
+.dh-cl .dh-cl-card {
+  --cl-edge: #8291a1;
+}
+.dh-cl .dh-cl-card .ff-el-form-control,
+.dh-cl .dh-cl-card .ff-el-group:has(input[name="dog_type"]) .ff-el-form-check-label {
+  border-color: var(--cl-edge);
+}
+.dh-cl .dh-cl-card .ff-el-form-control:focus,
+.dh-cl .dh-cl-card .ff-el-group:has(input[name="dog_type"]) .ff-el-form-check-label:hover,
+.dh-cl .dh-cl-card .ff-el-group:has(input[name="dog_type"]) .ff-el-form-check-label:has(input:checked) {
+  border-color: var(--cl-blue);
+}
+.dh-cl .dh-cl-card .ff-el-form-control::placeholder {
+  color: var(--cl-slate);
+  opacity: 1;
+}
+/* The ZIP hint runs under both optional fields, so it stays one or two lines at any width. */
+.dh-cl .dh-cl-card .ff-el-group:has(input[name="zip"]) .ff-el-help-message {
+  width: calc(200% + 16px);
+}
+
 /* The site's global form CSS hides Fluent Forms labels. This page loads its styles in the head, ahead of that CSS, so the labels are restored here with more weight. */
 .dh-cl .dh-cl-card .ff-el-group .ff-el-input--label {
   display: block !important;
@@ -1014,5 +1046,16 @@ body:has(.dh-cl) #brx-footer > .gd2-site-footer {
   }
   .dh-cl .dh-cl-card .ff-el-group:has(input[name="dog_type"]) .ff-el-form-check-label > span::after {
     font-size: 0.75rem;
+  }
+  .dh-cl .dh-cl-card fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .dh-cl .dh-cl-hero__more,
+  .dh-cl .dh-cl-hero__source {
+    display: none;
+  }
+  .dh-cl .dh-cl-card__fine--source {
+    display: block;
   }
 }
