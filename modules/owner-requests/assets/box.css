@@ -415,3 +415,8 @@
     width: 100%;
   }
 }
+
+/* Consent line: link phrases never break across two lines. */
+.brx-body .fluentform .ff-el-group.gd2-termsfield .ff_t_c a {
+  white-space: nowrap;
+}

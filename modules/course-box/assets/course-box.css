@@ -384,3 +384,14 @@
     display: none;
   }
 }
+
+/* Wide screens: the course heading takes the width it needs so it stays on one line. */
+@media (min-width: 1025px) {
+  .dh-cb--slim .dh-rb__intro {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+/* Headings that must wrap on a phone split into even lines. */
+.dh-rb__title {
+  text-wrap: balance;
+}

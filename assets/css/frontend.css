@@ -118,3 +118,47 @@
 .dh-copy-embed:hover {
   color: var(--primary);
 }
+
+/* Nearby cities strip: on phones and tablets the chips wrap onto more lines instead of running past the screen edge. */
+@media (max-width: 900px) {
+  .brx-body .gd2-nearby-strip.gd2-nearby-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .brx-body .gd2-nearby-strip.gd2-nearby-strip .brxe-shortcode {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .brx-body .gd2-nearby-strip.gd2-nearby-strip .nc-list.inline {
+    flex: 1 1 200px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .brx-body .gd2-nearby-strip.gd2-nearby-strip .nc-link {
+    white-space: nowrap;
+  }
+}
+
+/* Owner's Box badges: the button label stays on one line; on phones each badge sits in its own row with the button beside it. */
+.brx-body .gd2-owners-tag .dh-copy-embed {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .brx-body .gd2-owners-tag .dh-celebration.dh-celebration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brx-body .gd2-owners-tag .dh-celebration .dh-badge-wrap {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: var(--gd-space-4, 16px);
+  }
+  .brx-body .gd2-owners-tag .dh-celebration .dh-badge {
+    width: 96px;
+    max-width: 96px;
+  }
+}
+
+.brx-body .gd2-owners-tag h3 {
+  text-wrap: balance;
+}
