@@ -877,6 +877,11 @@
   padding-inline: 0.75em;
 }
 
+/* The yellow close runs straight into the footer on this page, with no white band between them. */
+body:has(.dh-cl) #brx-footer > .gd2-site-footer {
+  margin-top: 0;
+}
+
 /* ---- Tablet: one column, the form right under the promise ---- */
 @media (max-width: 960px) {
   .dh-cl .dh-cl__wrap.dh-cl-hero__grid {
