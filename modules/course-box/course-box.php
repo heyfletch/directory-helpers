@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class DH_Course_Box {
 
     const LANDING_ID = 144023;
+    const OFFER_POPUP = 'oobksx';
 
     /** Guide hubs: /guides/, the dog trainer questions hub, the pet insurance hub. */
     const GUIDE_HUBS = array( 144070, 144178, 143612 );
@@ -45,6 +46,7 @@ class DH_Course_Box {
         // After the Owner Requests box (priority 10) so the course box lands between it and the slot section.
         add_filter( 'bricks/frontend/render_element', array( $this, 'slot' ), 11, 2 );
         add_filter( 'bricks/frontend/render_element', array( $this, 'guide' ), 11, 2 );
+        add_filter( 'bricks/frontend/render_element', array( $this, 'no_offer_popup' ), 11, 2 );
         add_action( 'wp_enqueue_scripts', array( $this, 'landing_assets' ) );
     }
 
@@ -92,6 +94,14 @@ class DH_Course_Box {
             }
         }
         return $box . $html;
+    }
+
+    /** The course page carries no sponsored offer popup or phone offer bar (footer code element OFFER_POPUP). */
+    public function no_offer_popup( $html, $element ) {
+        if ( isset( $element->id ) && self::OFFER_POPUP === $element->id && is_page( self::LANDING_ID ) ) {
+            return '';
+        }
+        return $html;
     }
 
     public function guide( $html, $element ) {
