@@ -78,19 +78,24 @@ class DH_UGC_Update_Requests {
     }
 
     /**
-     * Keep crawlers off the per-trainer form URLs (/update-profile/?pid= and ?t=).
-     * Every profile links its own copy, so each crawl of one is a crawl a real page
-     * did not get. The bare /update-profile/ page stays crawlable.
+     * Keep crawlers off the per-trainer form URLs (/update-profile/?pid= and ?t=) and the
+     * sponsor redirect links (/go/...). Every profile and guide links its own copy, so each
+     * crawl of one is a crawl a real page did not get. The bare /update-profile/ page stays crawlable.
      */
     public static function robots_disallow_identified( $output, $public ) {
-        $rule = 'Disallow: /update-profile/?';
-        if ( ! $public || false !== strpos( $output, $rule ) ) {
+        if ( ! $public ) {
             return $output;
         }
-        $count  = 0;
-        $output = preg_replace( '/^(User-agent:[ \t]*\*[ \t]*\r?\n)/mi', '$1' . $rule . "\n", $output, 1, $count );
-        if ( ! $count ) {
-            $output = rtrim( $output ) . "\n\nUser-agent: *\n" . $rule . "\n";
+        // Each rule lands right under the User-agent line, so the last one here ends up first.
+        foreach ( array( 'Disallow: /go/', 'Disallow: /update-profile/?' ) as $rule ) {
+            if ( false !== strpos( $output, $rule ) ) {
+                continue;
+            }
+            $count  = 0;
+            $output = preg_replace( '/^(User-agent:[ \t]*\*[ \t]*\r?\n)/mi', '$1' . $rule . "\n", $output, 1, $count );
+            if ( ! $count ) {
+                $output = rtrim( $output ) . "\n\nUser-agent: *\n" . $rule . "\n";
+            }
         }
         return $output;
     }

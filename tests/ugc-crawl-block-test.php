@@ -23,7 +23,8 @@ function check($label, $ok) {
 
 $live = "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: https://goodydoggy.com/sitemap_index.xml\n";
 $out  = DH_UGC_Update_Requests::robots_disallow_identified($live, true);
-check('rule sits inside the User-agent: * group', strpos($out, "User-agent: *\nDisallow: /update-profile/?\nDisallow: /wp-admin/") === 0);
+check('rules sit inside the User-agent: * group', strpos($out, "User-agent: *\nDisallow: /update-profile/?\nDisallow: /go/\nDisallow: /wp-admin/") === 0);
+check('sponsor redirect links are blocked once', substr_count(DH_UGC_Update_Requests::robots_disallow_identified($out, true), 'Disallow: /go/') === 1);
 check('sitemap line kept', strpos($out, 'Sitemap: https://goodydoggy.com/sitemap_index.xml') !== false);
 check('running twice adds the rule once', substr_count(DH_UGC_Update_Requests::robots_disallow_identified($out, true), 'Disallow: /update-profile/?') === 1);
 check('no User-agent group: a new group is added', strpos(DH_UGC_Update_Requests::robots_disallow_identified("Sitemap: x\n", true), "User-agent: *\nDisallow: /update-profile/?\n") !== false);
