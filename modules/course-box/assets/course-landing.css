@@ -472,6 +472,18 @@
   color: #fff;
 }
 
+/* Wide screens: each tab has room for its name and hint on one line. */
+@media (min-width: 1200px) {
+  .dh-cl .dh-cl-tab {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    min-height: 60px;
+    padding-block: 1.125rem;
+    white-space: nowrap;
+  }
+}
+
 .dh-cl .dh-cl-path {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
