@@ -108,7 +108,6 @@
 @media (max-width: 640px) {
   .dh-ht .dh-ht__list {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
   }
   .brx-body .dh-ht a.dh-ht__title {
     font-size: 1.1875rem;
