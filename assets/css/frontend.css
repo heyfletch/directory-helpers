@@ -119,8 +119,8 @@
   color: var(--primary);
 }
 
-/* Nearby cities strip: on phones and tablets the chips wrap onto more lines instead of running past the screen edge. */
-@media (max-width: 900px) {
+/* Nearby cities strip: on phones the label sits on its own line and the chips wrap instead of running past the screen edge. */
+@media (max-width: 640px) {
   .brx-body .gd2-nearby-strip.gd2-nearby-strip {
     flex-wrap: wrap;
     overflow-x: visible;
@@ -130,7 +130,7 @@
     white-space: normal;
   }
   .brx-body .gd2-nearby-strip.gd2-nearby-strip .nc-list.inline {
-    flex: 1 1 200px;
+    flex: 1 1 100%;
     flex-wrap: wrap;
     min-width: 0;
   }
