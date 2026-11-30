@@ -2,7 +2,8 @@
 /**
  * Guides hub (/guides/, page HUB_ID): the whole page from one shortcode, [dh_guides_hub].
  *
- * - Hero: the page promise, a jump tab per dog, and the course sign-up form (Fluent Form from DH_Course_Box).
+ * - Hero: the page promise, a jump tab per dog, the course sign-up form (Fluent Form from DH_Course_Box), and on
+ *   desktop the picked course's first three emails.
  * - One section per dog: its guides in reading order, a button that opens the form with that course picked.
  * - Sponsor cards sit inside the sections: Dunbar Academy with the puppy guides, Chewy with the teenage dog
  *   guides, the Lemonade creative beside the calculators. Each link keeps rel="sponsored" and its guides-hub tag,
@@ -221,10 +222,17 @@ class DH_Guides_Hub {
             $schema[] = array( 'name' => get_the_title( $p ), 'url' => $url );
         }
 
-        $data = array();
+        // Each course's first three emails, for the inbox preview beside the form (same data the course page uses).
+        $lessons = DH_Course_Box::lessons();
+        $data    = array();
         foreach ( $courses as $key => $c ) {
-            $data[ $key ] = array( 'label' => $c['label'], 'button' => $c['button'], 'first' => array() );
+            $first = array();
+            foreach ( array_slice( $c['weeks'], 0, 3 ) as $slug ) {
+                $first[] = $lessons[ $slug ];
+            }
+            $data[ $key ] = array( 'label' => $c['label'], 'button' => $c['button'], 'first' => $first );
         }
+        $start = reset( $courses );
 
         add_filter( 'fluentform/rendering_form', array( 'DH_Course_Box', 'landing_form' ), 20 );
         $form = do_shortcode( '[fluentform id="' . $form_id . '"]' );
@@ -248,6 +256,15 @@ class DH_Guides_Hub {
                 . '<span class="dh-gh-jump__hint">' . $count . ' ' . ( 1 === $count ? 'guide' : 'guides' ) . '</span></a></li>';
         }
         $o .= '</ul><p class="dh-gh-jump__more"><a href="#dog-tools" data-gd-track="guides-hub-jump">Dog calculators and costs</a></p></nav>';
+
+        $o .= '<div class="dh-cl-peek dh-gh-hero__peek">';
+        $o .= '<p class="dh-cl-peek__head"><span>Your first 3 Tuesdays</span><b class="dh-cl-peek__for" data-cl-label>Example: ' . esc_html( $start['label'] ) . '</b></p>';
+        $o .= '<ol class="dh-cl-peek__list" aria-live="polite">';
+        foreach ( array_slice( $start['weeks'], 0, 3 ) as $i => $slug ) {
+            $o .= '<li class="dh-cl-note"><span class="dh-cl-note__icon" aria-hidden="true"></span><span class="dh-cl-note__text"><span class="dh-cl-note__top"><b>Goody Doggy</b><em>Week ' . ( $i + 1 ) . '</em></span>'
+                . '<span class="dh-cl-note__subj">' . esc_html( $lessons[ $slug ][0] ) . '</span><span class="dh-cl-note__prev">' . esc_html( $lessons[ $slug ][1] ) . '</span></span></li>';
+        }
+        $o .= '</ol></div>';
 
         $o .= '<div class="dh-cl-hero__signup dh-gh-hero__signup" id="course-signup"><div class="dh-rb dh-cb dh-cb--feature dh-cl-card">';
         $o .= '<h2 class="dh-cl-card__title">Get a free lesson every Tuesday</h2>';

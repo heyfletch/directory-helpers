@@ -157,7 +157,7 @@ class DH_Course_Box {
     }
 
     /** Each lesson's real email subject and preview line (n8n lessons table, rendered/lessons-table.json). */
-    private static function lessons() {
+    public static function lessons() {
         return array(
             'adolescence-what-changes'            => array( 'Did your dog just become a teenager?', 'Training slipping a little? Keep the basics going.' ),
             'alone-time'                          => array( 'Teach your dog to relax when you\'re not in the room', 'Start small, while you\'re still home.' ),

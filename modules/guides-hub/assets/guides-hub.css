@@ -19,8 +19,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(26rem, 31rem);
   grid-template-areas:
     "pitch signup"
-    "jump signup";
-  grid-template-rows: auto 1fr;
+    "jump signup"
+    "peek signup";
+  grid-template-rows: auto auto 1fr;
   column-gap: clamp(2rem, 5vw, 5rem);
   row-gap: clamp(1.75rem, 3vw, 2.5rem);
   align-items: start;
@@ -35,6 +36,14 @@
 .dh-gh .dh-gh-jump {
   grid-area: jump;
   max-width: 38rem;
+}
+/* The first three emails fill the space beside the form on desktop and follow the dog picked in it. */
+.dh-gh .dh-gh-hero__peek {
+  grid-area: peek;
+  max-width: 38rem;
+}
+.dh-gh .dh-gh-hero__peek .dh-cl-peek__head {
+  justify-content: flex-start;
 }
 .dh-gh .dh-gh-jump__head {
   margin-bottom: 0.75rem;
@@ -471,6 +480,9 @@
       "signup";
     grid-template-rows: none;
   }
+  .dh-gh .dh-gh-hero__peek {
+    display: none;
+  }
   .dh-gh .dh-gh-jump {
     max-width: none;
   }
@@ -499,6 +511,9 @@
 
 /* ---- Phone ---- */
 @media (max-width: 640px) {
+  .dh-gh .dh-gh-hero {
+    padding-top: 2.25rem;
+  }
   .dh-gh .dh-gh-jump__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
