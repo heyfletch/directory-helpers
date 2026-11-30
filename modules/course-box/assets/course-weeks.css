@@ -41,7 +41,7 @@
 }
 .dh-cw__weeks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gd-space-3, 0.75rem);
   margin: 0;
   padding: 0;
@@ -103,6 +103,13 @@
 #course-signup .gd2-gl-form-foot a {
   color: var(--gd-white, #fff);
 }
+#course-signup .gd2-gl-form-foot {
+  margin-left: 0;
+  padding-left: 0;
+}
+.gd2-gl-hero .gd2-container:has(#course-signup) {
+  align-items: start;
+}
 #course-signup .dh-cl-private {
   margin-top: var(--gd-space-5, 1.25rem);
 }
@@ -116,9 +123,6 @@
 }
 
 @media (max-width: 640px) {
-  .dh-cw__weeks {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .dh-cw__picks {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
