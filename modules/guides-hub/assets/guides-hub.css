@@ -8,9 +8,11 @@
   width: 100%;
   --gh-rule: var(--gd-sky-dark, #b4e0fd);
 }
-.dh-gh .dh-gh-stage,
-.dh-gh .dh-gh-tools {
-  scroll-margin-top: var(--gd-header-h, 78px);
+/* In-page links land on a heading or the form. The site already keeps the sticky header clear of them, so each only adds a little air. */
+.dh-gh .dh-gh-stage__head,
+.dh-gh .dh-gh-tools__head,
+.dh-gh #course-signup {
+  scroll-margin-top: 2rem;
 }
 
 /* ---- Hero: promise and jump tabs on the left, the sign-up card on the right ---- */

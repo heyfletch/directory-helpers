@@ -268,8 +268,8 @@ class DH_Guides_Hub {
         // One section per dog.
         foreach ( $stages as $key => $s ) {
             $ad = self::ad( $s['ad'] );
-            $o .= '<section class="dh-gh-stage' . ( $ad ? ' dh-gh-stage--ad' : '' ) . '" id="' . esc_attr( $s['id'] ) . '"><div class="dh-cl__wrap dh-gh-stage__grid">';
-            $o .= '<div class="dh-gh-stage__head"><h2 class="dh-cl__h2">' . esc_html( $s['h2'] ) . '</h2><p class="dh-cl__sub">' . esc_html( $s['sub'] ) . '</p>';
+            $o .= '<section class="dh-gh-stage' . ( $ad ? ' dh-gh-stage--ad' : '' ) . '"><div class="dh-cl__wrap dh-gh-stage__grid">';
+            $o .= '<div class="dh-gh-stage__head" id="' . esc_attr( $s['id'] ) . '"><h2 class="dh-cl__h2">' . esc_html( $s['h2'] ) . '</h2><p class="dh-cl__sub">' . esc_html( $s['sub'] ) . '</p>';
             $o .= '<p class="dh-gh-stage__go"><a class="dh-cl-btn dh-cl-btn--blue" href="#course-signup" data-cl-go data-cl-dog="' . esc_attr( $key ) . '" data-gd-track="guides-hub-course-cta">' . esc_html( $s['course']['button'] ) . '</a>'
                 . '<span class="dh-gh-stage__note">Free. One short email every Tuesday.</span></p></div>';
             $o .= self::path( $s['rows'] );
@@ -280,15 +280,15 @@ class DH_Guides_Hub {
         }
 
         if ( $more ) {
-            $o .= '<section class="dh-gh-stage" id="more-guides"><div class="dh-cl__wrap dh-gh-stage__grid">';
-            $o .= '<div class="dh-gh-stage__head"><h2 class="dh-cl__h2">More dog training guides</h2></div>';
+            $o .= '<section class="dh-gh-stage"><div class="dh-cl__wrap dh-gh-stage__grid">';
+            $o .= '<div class="dh-gh-stage__head" id="more-guides"><h2 class="dh-cl__h2">More dog training guides</h2></div>';
             $o .= self::path( $more );
             $o .= '</div></section>';
         }
 
         // Calculators and costs, with the Lemonade creative.
-        $o .= '<section class="dh-gh-tools" id="dog-tools"><div class="dh-cl__wrap dh-gh-tools__grid">';
-        $o .= '<div class="dh-gh-tools__head"><h2 class="dh-cl__h2">Dog calculators and costs</h2><p class="dh-cl__sub">Work out your dog\'s age, your puppy\'s adult size, and what a dog or a trainer costs.</p></div>';
+        $o .= '<section class="dh-gh-tools"><div class="dh-cl__wrap dh-gh-tools__grid">';
+        $o .= '<div class="dh-gh-tools__head" id="dog-tools"><h2 class="dh-cl__h2">Dog calculators and costs</h2><p class="dh-cl__sub">Work out your dog\'s age, your puppy\'s adult size, and what a dog or a trainer costs.</p></div>';
         $o .= '<ul class="dh-gh-tools__list">';
         foreach ( self::tools() as $path => $t ) {
             $o .= '<li class="dh-gh-tool"><a class="dh-gh-tool__title" href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $t[0] ) . '</a><span class="dh-gh-tool__desc">' . esc_html( $t[1] ) . '</span>'
