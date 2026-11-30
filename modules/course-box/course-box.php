@@ -247,7 +247,7 @@ class DH_Course_Box {
         $out .= '<ul class="dh-cbf__trust"><li>One email each Tuesday</li><li>Unsubscribe anytime</li><li>No spam</li></ul>';
         $out .= '</div>';
         $out .= '<div class="dh-cbf__form">' . $form;
-        $out .= '<p class="dh-cbf__after">Confirm your email, and your first lesson comes Tuesday.</p>';
+        $out .= '<p class="dh-cbf__after">Your welcome email comes right away, and your first lesson comes Tuesday.</p>';
         $out .= '<p class="dh-cbf__source">We do not sell your info. This is purely a helpful dog training resource for dog owners.</p>';
         $out .= '</div></div></section>';
         return $out;
