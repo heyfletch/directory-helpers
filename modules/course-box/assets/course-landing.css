@@ -1062,4 +1062,22 @@ body:has(.dh-cl) #brx-footer > .gd2-site-footer {
   .dh-cl .dh-cl-card__fine--source {
     display: block;
   }
+  /* Phone: the email field shows without scrolling. */
+  .dh-cl .dh-cl-hero {
+    padding-top: 1.5rem;
+  }
+  .dh-cl .dh-cl-hero__facts {
+    display: flex;
+    gap: 0.3rem 1rem;
+    margin-top: 1rem;
+  }
+  .dh-cl .dh-cl-hero__lede {
+    margin-top: 0.875rem;
+  }
+  .dh-cl .dh-cl-card__sub {
+    display: none;
+  }
+  .dh-cl .dh-cl-card__title {
+    margin-bottom: 1rem;
+  }
 }
