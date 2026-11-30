@@ -57,11 +57,13 @@
   gap: 0.75rem;
 }
 .brx-body .dh-gh a.dh-gh-jump__tab {
-  display: grid;
-  gap: 2px;
-  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 60px;
   margin-bottom: 3px;
-  padding: 0.75rem 1.125rem;
+  padding: 0.625rem 0.875rem 0.625rem 1.125rem;
   border-radius: 14px;
   background: #fff;
   color: var(--cl-ink);
@@ -85,15 +87,18 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-.dh-gh .dh-gh-jump__hint {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--cl-slate);
-  white-space: nowrap;
-}
-.brx-body .dh-gh a.dh-gh-jump__tab:hover .dh-gh-jump__hint {
-  color: var(--cl-ink);
+.dh-gh .dh-gh-jump__count {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cl-yellow);
+  box-shadow: inset 0 0 0 2px var(--cl-brass);
+  font: 800 0.9375rem/1 var(--cl-display);
+  color: var(--cl-deep);
 }
 .dh-gh .dh-gh-jump__more {
   margin-top: 1rem;
@@ -117,14 +122,17 @@
 .dh-gh .dh-cl__wrap.dh-gh-stage__grid {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  grid-template-areas:
-    "head path"
-    "ad path";
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "head path";
   column-gap: clamp(2rem, 5vw, 5rem);
   row-gap: clamp(1.5rem, 2.5vw, 2.25rem);
   align-items: start;
   padding-block: var(--cl-band);
+}
+.dh-gh .dh-gh-stage--ad .dh-cl__wrap.dh-gh-stage__grid {
+  grid-template-areas:
+    "head path"
+    "ad path";
+  grid-template-rows: auto 1fr;
 }
 .dh-gh .dh-gh-stage + .dh-gh-stage .dh-gh-stage__grid {
   border-top: 2px dashed var(--gh-rule);
@@ -476,6 +484,17 @@
   color: var(--cl-slate);
 }
 
+/* The Lemonade creative drops under the four cards before they get too narrow for their titles. */
+@media (max-width: 1200px) {
+  .dh-gh .dh-cl__wrap.dh-gh-tools__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "list"
+      "ad";
+  }
+}
+
 /* ---- Tablet: one column. Hero reads promise, jump tabs, form. Each dog reads heading, guides, sponsor. ---- */
 @media (max-width: 960px) {
   .dh-gh .dh-cl__wrap.dh-gh-hero__grid {
@@ -499,19 +518,17 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "head"
+      "path";
+  }
+  .dh-gh .dh-gh-stage--ad .dh-cl__wrap.dh-gh-stage__grid {
+    grid-template-areas:
+      "head"
       "path"
       "ad";
     grid-template-rows: none;
   }
   .dh-gh .dh-gh-stage__head .dh-cl__sub {
     max-width: 44ch;
-  }
-  .dh-gh .dh-cl__wrap.dh-gh-tools__grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "head"
-      "list"
-      "ad";
   }
 }
 

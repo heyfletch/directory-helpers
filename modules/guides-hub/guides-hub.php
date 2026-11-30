@@ -253,7 +253,7 @@ class DH_Guides_Hub {
         foreach ( $stages as $s ) {
             $count = count( $s['rows'] );
             $o    .= '<li><a class="dh-gh-jump__tab" href="#' . esc_attr( $s['id'] ) . '" data-gd-track="guides-hub-jump"><span class="dh-gh-jump__name">' . esc_html( $s['course']['label'] ) . '</span>'
-                . '<span class="dh-gh-jump__hint">' . $count . ' ' . ( 1 === $count ? 'guide' : 'guides' ) . '</span></a></li>';
+                . '<span class="dh-gh-jump__count">' . $count . '<span class="dh-cl-sr"> ' . ( 1 === $count ? 'guide' : 'guides' ) . '</span></span></a></li>';
         }
         $o .= '</ul><p class="dh-gh-jump__more"><a href="#dog-tools" data-gd-track="guides-hub-jump">Dog calculators and costs</a></p></nav>';
 
