@@ -216,6 +216,13 @@ class DH_City_Prices {
             return '';
         }
         $term = DH_Taxonomy_Helpers::get_primary_state_term($post_id);
+        if (!$term) {
+            // City pages carry only an area term, whose slug ends in the state (bethesda-md).
+            $areas = get_the_terms($post_id, 'area');
+            if ($areas && !is_wp_error($areas) && preg_match('/-([a-z]{2})$/', $areas[0]->slug, $m)) {
+                $term = get_term_by('slug', $m[1], 'state');
+            }
+        }
         $url  = get_permalink($page);
         if ($term && preg_match('/^[a-z]{2}$/', $term->slug)) {
             return '<p class="' . esc_attr($class) . '"><a href="' . esc_url($url . '#st-' . $term->slug) . '">' . esc_html(sprintf($label, $term->name)) . '</a></p>';
