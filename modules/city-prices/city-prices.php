@@ -43,6 +43,25 @@ class DH_City_Prices {
         add_filter('the_content', array($this, 'swap_prices'), 12);
         add_action('template_redirect', array($this, 'no_cache_preview'), 0);
         add_action('wp_head', array($this, 'print_style'));
+        add_filter('bricks/frontend/render_element', array($this, 'profile_price_link'), 10, 2);
+    }
+
+    // The Pricing Summary text element in the live profile template (Profiles - Field Kit 143319).
+    const PROFILE_PRICING_ELEMENT = 'gajfvu';
+
+    /**
+     * Profiles: a line under the trainer's posted prices to the same state on Dog Training Cost.
+     */
+    public function profile_price_link($html, $element) {
+        if (!isset($element->id) || $element->id !== self::PROFILE_PRICING_ELEMENT || trim((string) $html) === '' || !is_singular('profile')) {
+            return $html;
+        }
+        if ((function_exists('bricks_is_builder') && bricks_is_builder()) || (function_exists('bricks_is_builder_call') && bricks_is_builder_call())) {
+            return $html;
+        }
+        $line = $this->state_link(get_queried_object_id(), 'Compare with dog training prices across %s', 'dh-price-compare');
+        $pos  = strrpos($html, '</div>');
+        return ($line === '' || $pos === false) ? $html : substr_replace($html, $line, $pos, 0);
     }
 
     public static function preview_key() {
@@ -161,6 +180,8 @@ class DH_City_Prices {
         }
         $html .= '<p class="dh-city-prices__note">' . $note . '</p>';
 
+        $html .= $this->state_link(get_the_ID());
+
         $items_html = '';
         if (!empty($data['examples'])) {
             foreach ($data['examples'] as $ex) {
@@ -186,6 +207,22 @@ class DH_City_Prices {
         return $html . '</div>';
     }
 
+    /**
+     * One line to the Dog Training Cost page, opened on this city's state.
+     */
+    private function state_link($post_id, $label = 'See dog training prices across %s', $class = 'dh-city-prices__more') {
+        $page = get_page_by_path('dog-training-cost');
+        if (!$page || $page->post_status !== 'publish') {
+            return '';
+        }
+        $term = DH_Taxonomy_Helpers::get_primary_state_term($post_id);
+        $url  = get_permalink($page);
+        if ($term && preg_match('/^[a-z]{2}$/', $term->slug)) {
+            return '<p class="' . esc_attr($class) . '"><a href="' . esc_url($url . '#st-' . $term->slug) . '">' . esc_html(sprintf($label, $term->name)) . '</a></p>';
+        }
+        return '<p class="' . esc_attr($class) . '"><a href="' . esc_url($url) . '">See dog training prices in every state</a></p>';
+    }
+
     private function faq_answer($data, $city) {
         $services = self::services();
         foreach (array('private|session', 'package|total') as $key) {
@@ -209,6 +246,6 @@ class DH_City_Prices {
         if (!is_singular('city-listing') || !self::is_on()) {
             return;
         }
-        echo '<style id="dh-city-prices">.dh-city-prices{margin:0 0 1.75em}.dh-city-prices table.dh-city-prices__table{margin-bottom:0}.dh-city-prices__unit,.dh-city-prices__n{display:block;font-size:.82em;opacity:.72;font-weight:400}.dh-city-prices__none{opacity:.6}.dh-city-prices p.dh-city-prices__note{font-size:.9em;margin:1.25em 0 0}.dh-city-prices p.dh-city-prices__lead{margin:1.5em 0 .6em}.dh-city-prices ul.dh-city-prices__examples{margin:0;padding-left:1.25em}.dh-city-prices ul.dh-city-prices__examples li{margin:0 0 .9em}.dh-city-prices ul.dh-city-prices__examples li:last-child{margin-bottom:0}.dh-city-prices__examples a{font-weight:600}.dh-city-prices__ex{display:block}</style>' . "\n";
+        echo '<style id="dh-city-prices">.dh-city-prices{margin:0 0 1.75em}.dh-city-prices table.dh-city-prices__table{margin-bottom:0}.dh-city-prices__unit,.dh-city-prices__n{display:block;font-size:.82em;opacity:.72;font-weight:400}.dh-city-prices__none{opacity:.6}.dh-city-prices p.dh-city-prices__note{font-size:.9em;margin:1.25em 0 0}.dh-city-prices p.dh-city-prices__lead{margin:1.5em 0 .6em}.dh-city-prices ul.dh-city-prices__examples{margin:0;padding-left:1.25em}.dh-city-prices ul.dh-city-prices__examples li{margin:0 0 .9em}.dh-city-prices ul.dh-city-prices__examples li:last-child{margin-bottom:0}.dh-city-prices__examples a{font-weight:600}.dh-city-prices__ex{display:block}.dh-city-prices p.dh-city-prices__more{margin:.75em 0 0;font-weight:600}</style>' . "\n";
     }
 }
