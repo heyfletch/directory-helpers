@@ -239,7 +239,7 @@ class DH_Guides_Hub {
         $o .= '<p class="dh-cl-hero__lede">Step-by-step help for puppies, teenage dogs, adult dogs, and rescues, based on AKC, ASPCA, and AVSAB guidance.</p>';
         $o .= '</div>';
 
-        $o .= '<nav class="dh-gh-jump" aria-label="Guides by dog"><p class="dh-gh-jump__head">Pick your dog to see their guides</p><ul class="dh-gh-jump__list">';
+        $o .= '<nav class="dh-gh-jump" aria-label="Guides by dog"><p class="dh-gh-jump__head">Pick your dog type to see their guides</p><ul class="dh-gh-jump__list">';
         foreach ( $stages as $s ) {
             $count = count( $s['rows'] );
             $o    .= '<li><a class="dh-gh-jump__tab" href="#' . esc_attr( $s['id'] ) . '" data-gd-track="guides-hub-jump"><span class="dh-gh-jump__name">' . esc_html( $s['course']['label'] ) . '</span>'

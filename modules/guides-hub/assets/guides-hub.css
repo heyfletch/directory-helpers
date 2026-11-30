@@ -44,11 +44,9 @@
   grid-area: peek;
   max-width: 38rem;
 }
-.dh-gh .dh-gh-hero__peek .dh-cl-peek__head {
-  justify-content: flex-start;
-}
 .dh-gh .dh-gh-jump__head {
   margin-bottom: 0.75rem;
+  text-align: center;
   font-size: 0.9375rem;
   font-weight: 500;
   color: #fff;
@@ -104,6 +102,7 @@
 }
 .dh-gh .dh-gh-jump__more {
   margin-top: 1rem;
+  text-align: center;
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -145,15 +144,20 @@
 .dh-gh .dh-gh-stage__head .dh-cl__sub {
   max-width: 34ch;
 }
+/* The button sets the width, and the line under it centers on the button. */
 .dh-gh .dh-gh-stage__go {
   display: grid;
-  justify-items: start;
+  width: fit-content;
+  justify-items: center;
   gap: 0.625rem;
   margin-top: 1.5rem;
 }
 .dh-gh .dh-gh-stage__note {
-  font-size: 0.9375rem;
+  width: 0;
+  min-width: 100%;
+  font-size: 0.875rem;
   font-weight: 400;
+  text-align: center;
   color: var(--cl-slate);
 }
 .dh-gh .dh-gh-stage__ad {
@@ -497,25 +501,44 @@
   }
 }
 
+/* ---- Small laptop and wide tablet: the promise and the jump tabs take the full width, and the form drops under them beside the first three emails. ---- */
+@media (max-width: 1200px) {
+  .dh-gh .dh-cl__wrap.dh-gh-hero__grid {
+    grid-template-areas:
+      "pitch pitch"
+      "jump jump"
+      "peek signup";
+    grid-template-rows: none;
+  }
+  .dh-gh .dh-gh-jump,
+  .dh-gh .dh-gh-hero__peek {
+    max-width: none;
+  }
+  .dh-gh .dh-gh-jump__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ---- Tablet: one column. Hero reads promise, jump tabs, form. Each dog reads heading, guides, sponsor. ---- */
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .dh-gh .dh-cl__wrap.dh-gh-hero__grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "pitch"
       "jump"
       "signup";
-    grid-template-rows: none;
   }
   .dh-gh .dh-gh-hero__peek {
     display: none;
   }
-  .dh-gh .dh-gh-jump {
-    max-width: none;
-  }
+}
+/* Four tabs across need about 200px each for the longest name and its count. */
+@media (max-width: 880px) {
   .dh-gh .dh-gh-jump__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@media (max-width: 960px) {
   .dh-gh .dh-cl__wrap.dh-gh-stage__grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -550,12 +573,9 @@
     justify-content: center;
     padding-inline: 0.75rem;
   }
-  .dh-gh .dh-gh-jump__more {
-    text-align: center;
-  }
   .dh-gh .dh-gh-stage__go {
+    width: auto;
     justify-items: stretch;
-    text-align: center;
   }
   .dh-gh .dh-gh-path {
     margin-inline: calc(-1 * var(--gd-gutter, 1.25rem) / 2);
