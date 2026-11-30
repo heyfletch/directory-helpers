@@ -988,6 +988,12 @@ class Directory_Helpers {
                 'description' => __('Free training course signup box: full box after guide page content, slim box under the request box on city, state and profile pages, [dh_course_box placement="" size="full|slim"] anywhere. Tracks puppy_box_view and puppy_signup to GA4 and AnalyticsWP. Kill switch option dh_course_box_off.', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/course-box/course-box.php',
                 'class' => 'DH_Course_Box'
+            ),
+            'guides-hub' => array(
+                'name' => __('Guides Hub', 'directory-helpers'),
+                'description' => __('The /guides/ page from one shortcode, [dh_guides_hub]: a jump tab per dog, the course sign-up form, each dog\'s guides in reading order, calculators and costs, and the sponsor cards. The Chewy card text is the dh_guides_hub_chewy option (head, line, button, url).', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/guides-hub/guides-hub.php',
+                'class' => 'DH_Guides_Hub'
             )
             // Add more modules here as needed
         );

@@ -1,0 +1,316 @@
+<?php
+/**
+ * Guides hub (/guides/, page HUB_ID): the whole page from one shortcode, [dh_guides_hub].
+ *
+ * - Hero: the page promise, a jump tab per dog, and the course sign-up form (Fluent Form from DH_Course_Box).
+ * - One section per dog: its guides in reading order, a button that opens the form with that course picked.
+ * - Sponsor cards sit inside the sections: Dunbar Academy with the puppy guides, Chewy with the teenage dog
+ *   guides, the Lemonade creative beside the calculators. Each link keeps rel="sponsored" and its guides-hub tag,
+ *   so the site-wide click tracker records it as an affiliate_click.
+ * - The Chewy card text lives in the CHEWY_OPTION option (keys head, line, button, url); the defaults below are
+ *   the evergreen welcome offer. After changing it, purge only HUB_ID.
+ * - A published child page of the hub that is not in stages() shows under "More dog training guides".
+ *
+ * Styles: assets/guides-hub.css on top of the course page stylesheet (.dh-cl), which DH_Course_Box loads here.
+ *
+ * @package Directory_Helpers
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class DH_Guides_Hub {
+    const HUB_ID       = 144070;
+    const CHEWY_OPTION = 'dh_guides_hub_chewy';
+
+    public function __construct() {
+        add_shortcode( 'dh_guides_hub', array( $this, 'shortcode' ) );
+        add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
+        add_filter( 'the_content', array( $this, 'preview' ), 1 );
+    }
+
+    /** Pre-launch check only: /guides/?dh_gh_preview=1 shows the new page while the old content is still live. */
+    public function preview( $content ) {
+        if ( isset( $_GET['dh_gh_preview'] ) && is_page( self::HUB_ID ) ) {
+            do_action( 'litespeed_control_set_nocache', 'guides hub preview' );
+            return '[dh_guides_hub]';
+        }
+        return $content;
+    }
+
+    public function assets() {
+        if ( ! is_page( self::HUB_ID ) ) {
+            return;
+        }
+        $dir = __DIR__ . '/assets/';
+        $url = DIRECTORY_HELPERS_URL . 'modules/guides-hub/assets/';
+        wp_enqueue_style( 'dh-guides-hub', $url . 'guides-hub.css', array( 'dh-course-landing' ), (string) filemtime( $dir . 'guides-hub.css' ) );
+    }
+
+    /**
+     * Each dog's guides in reading order: slug => array( card title, one-line description, minutes to read ).
+     * The key is the course key in DH_Course_Box::courses(), so each section's button opens that course.
+     */
+    private static function stages() {
+        $strangers = array( 'Dog nervous around strangers and other dogs? How to help', 'Let your dog set the pace around new people and dogs.', 5 );
+        $alone     = array( 'How to teach your dog to be home alone', 'Teach your dog to relax when you leave, in small steps.', 6 );
+        $handling  = array( 'How to get your dog used to handling and vet visits', 'Short handling sessions at home make vet visits easier.', 6 );
+
+        return array(
+            'young_puppy' => array(
+                'id'     => 'puppy-guides',
+                'h2'     => 'Puppy training guides',
+                'sub'    => 'Start here with a new puppy. Read them in order, from the first week home to the first vet visit.',
+                'ad'     => 'dunbar',
+                'guides' => array(
+                    'first-week-with-a-puppy'       => array( 'Your puppy\'s first week home', 'How to set up your new puppy\'s day, from the first potty trip to bedtime.', 6 ),
+                    'crate-training'                => array( 'How to crate train a puppy', 'How to get your puppy to walk into the crate on their own, plus common mistakes and when to get help.', 5 ),
+                    'potty-training'                => array( 'How to potty train a puppy', 'A potty schedule, quick rewards, and what to do after an accident.', 7 ),
+                    'puppy-biting'                  => array( 'How to stop puppy biting', 'Why puppies bite and how to point those sharp teeth at a toy instead.', 7 ),
+                    'name-attention-first-sit'      => array( 'How to teach your puppy their name and a first sit', 'Treats turn look at me and sit into easy wins for your puppy.', 4 ),
+                    'handling-and-first-vet-visits' => $handling,
+                ),
+            ),
+            'teenage_dog' => array(
+                'id'     => 'teenage-dog-guides',
+                'h2'     => 'Teenage dog training guides',
+                'sub'    => 'For the months when training seems to slip. These guides cover recall, leash pulling, and jumping.',
+                'ad'     => 'chewy',
+                'guides' => array(
+                    'teenage-dog'           => array( 'Your dog is a teenager', 'Why training seems to slip in the teen months and how to keep it going.', 6 ),
+                    'come-when-called'      => array( 'How to teach your dog to come when called', 'Build a recall step by step, from a quiet room to the park.', 6 ),
+                    'the-training-slump'    => array( 'Why your trained dog suddenly stopped listening', 'Why a good dog stops listening and how to get training back.', 5 ),
+                    'leash-pulling'         => array( 'How to stop your dog pulling on the leash', 'Why your dog pulls and how to teach a loose leash.', 6 ),
+                    'jumping-and-greetings' => array( 'How to stop your dog from jumping on people', 'Why dogs jump up and how to teach a calm hello.', 5 ),
+                ),
+            ),
+            'adult_dog'   => array(
+                'id'     => 'adult-dog-guides',
+                'h2'     => 'Adult dog training guides',
+                'sub'    => 'Help with barking, alone time, and nervous greetings, plus what to try after the basics.',
+                'ad'     => '',
+                'guides' => array(
+                    'barking'                       => array( 'How to stop excessive dog barking', 'Find the reason your dog barks, then match the fix.', 5 ),
+                    'strangers-and-other-dogs'      => $strangers,
+                    'alone-time'                    => $alone,
+                    'next-steps-classes-and-sports' => array( 'After the basics: dog classes, Canine Good Citizen, and sports', 'Canine Good Citizen, classes, and sports to try next.', 5 ),
+                ),
+            ),
+            'rescue'      => array(
+                'id'     => 'rescue-dog-guides',
+                'h2'     => 'Rescue dog training guides',
+                'sub'    => 'Start with the first weeks home. The next three guides help a rescue dog settle in.',
+                'ad'     => '',
+                'guides' => array(
+                    'rescue-dog-first-weeks'        => array( 'Bringing home a rescue dog', 'The 3-3-3 guide, a calm routine, and a safe spot for your new dog.', 6 ),
+                    'strangers-and-other-dogs'      => $strangers,
+                    'alone-time'                    => $alone,
+                    'handling-and-first-vet-visits' => $handling,
+                ),
+            ),
+        );
+    }
+
+    /** Calculators and cost pages: path => array( title, description, link label ). */
+    private static function tools() {
+        return array(
+            '/dog-age-calculator/'       => array( 'Dog age calculator', 'Your dog\'s age in human years, by size.', 'Use the calculator' ),
+            '/puppy-weight-calculator/'  => array( 'Puppy weight calculator', 'How big your puppy will get, from age and weight now.', 'Use the calculator' ),
+            '/how-much-does-a-dog-cost/' => array( 'How much does a dog cost?', 'First-year and yearly costs by dog size, with a calculator.', 'See the costs' ),
+            '/dog-training-cost/'        => array( 'Dog training cost', 'Real prices from trainers in every state.', 'See the prices' ),
+        );
+    }
+
+    private static function chewy() {
+        $saved = get_option( self::CHEWY_OPTION, array() );
+        return wp_parse_args( is_array( $saved ) ? $saved : array(), array(
+            'head'   => 'Get a $25 eGift card with your first order',
+            'line'   => 'New customers who spend $49 on their first order get a $25 eGift card with code WELCOME. Terms apply.',
+            'button' => 'Shop Chewy',
+            'url'    => 'https://chewy.sjv.io/c/35054/2846786/32975?u=https%3A%2F%2Fwww.chewy.com%2F&subId1=guides-hub',
+        ) );
+    }
+
+    private static function ad( $which ) {
+        if ( 'dunbar' === $which ) {
+            $brand = 'Dunbar Academy';
+            $head  = 'Your first month of online training is free';
+            $line  = 'Step-by-step video lessons from vet Dr. Ian Dunbar. $20 a month after that, cancel anytime.';
+            $btn   = 'Start your free month';
+            $url   = 'https://www.dunbaracademy.com/bundles/top-dog-academy?ref=e9343c&coupon=trainerfirstmonth&utm_source=goodydoggy&utm_medium=banner&utm_campaign=guides-hub&utm_content=card';
+        } elseif ( 'chewy' === $which ) {
+            $c     = self::chewy();
+            $brand = 'Chewy';
+            $head  = $c['head'];
+            $line  = $c['line'];
+            $btn   = $c['button'];
+            $url   = $c['url'];
+        } else {
+            return '';
+        }
+        return '<a class="dh-gh-ad dh-gh-ad--' . esc_attr( $which ) . '" data-ad="' . esc_attr( $which ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="sponsored noopener">'
+            . '<span class="dh-gh-ad__brand"><b>' . esc_html( $brand ) . '</b><i>Sponsored</i></span>'
+            . '<strong class="dh-gh-ad__head">' . esc_html( $head ) . '</strong>'
+            . '<span class="dh-gh-ad__line">' . esc_html( $line ) . '</span>'
+            . '<span class="dh-gh-ad__btn">' . esc_html( $btn ) . '</span></a>';
+    }
+
+    private static function path( $guides, $start = 1 ) {
+        $o = '<ol class="dh-gh-path" start="' . (int) $start . '">';
+        $n = (int) $start;
+        foreach ( $guides as $g ) {
+            $o .= '<li class="dh-gh-guide"><span class="dh-gh-guide__num" aria-hidden="true">' . $n . '</span>'
+                . '<span class="dh-gh-guide__text"><a class="dh-gh-guide__title" href="' . esc_url( $g['url'] ) . '">' . esc_html( $g['title'] ) . '</a>'
+                . '<span class="dh-gh-guide__desc">' . esc_html( $g['desc'] ) . '</span>'
+                . '<span class="dh-gh-guide__time">' . (int) $g['min'] . ' min read</span></span>'
+                . '<span class="dh-gh-guide__go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></li>';
+            $n++;
+        }
+        return $o . '</ol>';
+    }
+
+    public function shortcode() {
+        if ( ! class_exists( 'DH_Course_Box' ) ) {
+            return '';
+        }
+        $form_id = DH_Course_Box::form_id();
+        if ( ! $form_id ) {
+            return '';
+        }
+
+        // Published guides under the hub, by slug.
+        $live = array();
+        foreach ( get_posts( array( 'post_type' => 'page', 'post_parent' => self::HUB_ID, 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) {
+            $live[ $p->post_name ] = $p;
+        }
+
+        $courses = DH_Course_Box::courses();
+        $stages  = array();
+        $listed  = array();
+        $schema  = array();
+        foreach ( self::stages() as $key => $s ) {
+            $rows = array();
+            foreach ( $s['guides'] as $slug => $g ) {
+                if ( ! isset( $live[ $slug ] ) ) {
+                    continue;
+                }
+                $url    = get_permalink( $live[ $slug ] );
+                $rows[] = array( 'url' => $url, 'title' => $g[0], 'desc' => $g[1], 'min' => $g[2] );
+                if ( ! isset( $listed[ $slug ] ) ) {
+                    $schema[] = array( 'name' => get_the_title( $live[ $slug ] ), 'url' => $url );
+                }
+                $listed[ $slug ] = true;
+            }
+            if ( $rows && isset( $courses[ $key ] ) ) {
+                $s['rows']      = $rows;
+                $s['course']    = $courses[ $key ];
+                $stages[ $key ] = $s;
+            }
+        }
+
+        // Guides published after this map was written.
+        $more = array();
+        foreach ( $live as $slug => $p ) {
+            if ( isset( $listed[ $slug ] ) ) {
+                continue;
+            }
+            $url      = get_permalink( $p );
+            $words    = str_word_count( wp_strip_all_tags( preg_replace( '#<(style|script)[^>]*>.*?</\1>#s', '', $p->post_content ) ) );
+            $more[]   = array( 'url' => $url, 'title' => get_the_title( $p ), 'desc' => (string) get_post_meta( $p->ID, 'rank_math_description', true ), 'min' => max( 1, (int) round( $words / 220 ) ) );
+            $schema[] = array( 'name' => get_the_title( $p ), 'url' => $url );
+        }
+
+        $data = array();
+        foreach ( $courses as $key => $c ) {
+            $data[ $key ] = array( 'label' => $c['label'], 'button' => $c['button'], 'first' => array() );
+        }
+
+        add_filter( 'fluentform/rendering_form', array( 'DH_Course_Box', 'landing_form' ), 20 );
+        $form = do_shortcode( '[fluentform id="' . $form_id . '"]' );
+        remove_filter( 'fluentform/rendering_form', array( 'DH_Course_Box', 'landing_form' ), 20 );
+
+        $landing = get_permalink( DH_Course_Box::LANDING_ID );
+
+        $o = '<div class="dh-cl dh-gh" data-dh-cl data-dog="" data-courses="' . esc_attr( wp_json_encode( $data ) ) . '">';
+
+        // Hero: the promise, a jump tab per dog, and the course sign-up form.
+        $o .= '<section class="dh-cl-hero dh-gh-hero"><div class="dh-cl__wrap dh-gh-hero__grid">';
+        $o .= '<div class="dh-gh-hero__pitch">';
+        $o .= '<h1 class="dh-cl-hero__title">Dog training <em>guides</em></h1>';
+        $o .= '<p class="dh-cl-hero__lede">Step-by-step help for puppies, teenage dogs, adult dogs, and rescues, based on AKC, ASPCA, and AVSAB guidance.</p>';
+        $o .= '</div>';
+
+        $o .= '<nav class="dh-gh-jump" aria-label="Guides by dog"><p class="dh-gh-jump__head">Pick your dog to see their guides</p><ul class="dh-gh-jump__list">';
+        foreach ( $stages as $s ) {
+            $count = count( $s['rows'] );
+            $o    .= '<li><a class="dh-gh-jump__tab" href="#' . esc_attr( $s['id'] ) . '" data-gd-track="guides-hub-jump"><span class="dh-gh-jump__name">' . esc_html( $s['course']['label'] ) . '</span>'
+                . '<span class="dh-gh-jump__hint">' . $count . ' ' . ( 1 === $count ? 'guide' : 'guides' ) . '</span></a></li>';
+        }
+        $o .= '</ul><p class="dh-gh-jump__more"><a href="#dog-tools" data-gd-track="guides-hub-jump">Dog calculators and costs</a></p></nav>';
+
+        $o .= '<div class="dh-cl-hero__signup dh-gh-hero__signup" id="course-signup"><div class="dh-rb dh-cb dh-cb--feature dh-cl-card">';
+        $o .= '<h2 class="dh-cl-card__title">Get a free lesson every Tuesday</h2>';
+        $o .= '<p class="dh-cl-card__sub">A free 12-week dog training course by email. Pick your dog and add your email.</p>';
+        $o .= $form;
+        $o .= '<p class="dh-cl-card__fine">We do not sell your info. This is purely a helpful dog training resource for dog owners.</p>';
+        $o .= '<p class="dh-cl-card__fine">See every week of the <a href="' . esc_url( $landing ) . '">dog training course</a>.</p>';
+        $o .= '</div></div>';
+        $o .= '</div></section>';
+
+        // One section per dog.
+        foreach ( $stages as $key => $s ) {
+            $ad = self::ad( $s['ad'] );
+            $o .= '<section class="dh-gh-stage' . ( $ad ? ' dh-gh-stage--ad' : '' ) . '" id="' . esc_attr( $s['id'] ) . '"><div class="dh-cl__wrap dh-gh-stage__grid">';
+            $o .= '<div class="dh-gh-stage__head"><h2 class="dh-cl__h2">' . esc_html( $s['h2'] ) . '</h2><p class="dh-cl__sub">' . esc_html( $s['sub'] ) . '</p>';
+            $o .= '<p class="dh-gh-stage__go"><a class="dh-cl-btn dh-cl-btn--blue" href="#course-signup" data-cl-go data-cl-dog="' . esc_attr( $key ) . '" data-gd-track="guides-hub-course-cta">' . esc_html( $s['course']['button'] ) . '</a>'
+                . '<span class="dh-gh-stage__note">Free. One short email every Tuesday.</span></p></div>';
+            $o .= self::path( $s['rows'] );
+            if ( $ad ) {
+                $o .= '<div class="dh-gh-stage__ad">' . $ad . '</div>';
+            }
+            $o .= '</div></section>';
+        }
+
+        if ( $more ) {
+            $o .= '<section class="dh-gh-stage" id="more-guides"><div class="dh-cl__wrap dh-gh-stage__grid">';
+            $o .= '<div class="dh-gh-stage__head"><h2 class="dh-cl__h2">More dog training guides</h2></div>';
+            $o .= self::path( $more );
+            $o .= '</div></section>';
+        }
+
+        // Calculators and costs, with the Lemonade creative.
+        $o .= '<section class="dh-gh-tools" id="dog-tools"><div class="dh-cl__wrap dh-gh-tools__grid">';
+        $o .= '<div class="dh-gh-tools__head"><h2 class="dh-cl__h2">Dog calculators and costs</h2><p class="dh-cl__sub">Work out your dog\'s age, your puppy\'s adult size, and what a dog or a trainer costs.</p></div>';
+        $o .= '<ul class="dh-gh-tools__list">';
+        foreach ( self::tools() as $path => $t ) {
+            $o .= '<li class="dh-gh-tool"><a class="dh-gh-tool__title" href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $t[0] ) . '</a><span class="dh-gh-tool__desc">' . esc_html( $t[1] ) . '</span>'
+                . '<span class="dh-gh-tool__go" aria-hidden="true">' . esc_html( $t[2] ) . '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></li>';
+        }
+        $o .= '</ul>';
+        $o .= '<div class="dh-gh-tools__ad"><a class="dh-gh-lemon" data-ad="lemonade" href="' . esc_url( home_url( '/go/lemonade?nci=5649&utm_campaign=guides-hub&afp=guides-hub' ) ) . '" target="_blank" rel="sponsored noopener">'
+            . '<img src="' . esc_url( content_url( 'uploads/lemonade-pet-savings-bone.jpg' ) ) . '" width="300" height="250" alt="Save up to 90% on vet bills with Lemonade Pet." loading="lazy" decoding="async"></a>'
+            . '<p class="dh-gh-tools__tag">Sponsored</p></div>';
+        $o .= '</div></section>';
+
+        // Close: pick a dog, land on the form with that course ready.
+        $o .= '<section class="dh-cl-close"><div class="dh-cl__wrap dh-cl-close__grid">';
+        $o .= '<div><h2 class="dh-cl__h2">Which dog is yours?</h2><p class="dh-cl__sub">Pick one. The sign-up form opens with your course ready.</p></div>';
+        $o .= '<div class="dh-cl-close__picks">';
+        foreach ( $courses as $key => $c ) {
+            $o .= '<a class="dh-cl-btn dh-cl-btn--blue" href="#course-signup" data-cl-go data-cl-dog="' . esc_attr( $key ) . '" data-gd-track="guides-hub-course-cta">' . esc_html( $c['label'] ) . '</a>';
+        }
+        $o .= '</div></div></section>';
+
+        $o .= '</div>';
+
+        if ( $schema ) {
+            $items = array();
+            foreach ( $schema as $i => $g ) {
+                $items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $g['name'], 'url' => $g['url'] );
+            }
+            $o .= '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Dog training guides', 'itemListElement' => $items ) ) . '</script>';
+        }
+        return $o;
+    }
+}

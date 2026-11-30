@@ -54,7 +54,7 @@ class DH_Course_Box {
         return (bool) get_option( 'dh_course_box_off', 0 );
     }
 
-    private static function form_id() {
+    public static function form_id() {
         return (int) get_option( 'dh_course_box_form', 13 );
     }
 
@@ -189,7 +189,7 @@ class DH_Course_Box {
     }
 
     /** Every week of each course, in send order (pick_lesson.py COURSES). */
-    private static function courses() {
+    public static function courses() {
         return array(
             'young_puppy' => array( 'label' => 'Young puppy', 'hint' => 'New at home', 'button' => 'Start my puppy course', 'weeks' => array(
                 'first-week-home', 'crate-basics', 'potty-schedule', 'biting-and-mouthing',
@@ -460,7 +460,8 @@ class DH_Course_Box {
     }
 
     public function landing_assets() {
-        if ( is_page( self::LANDING_ID ) ) {
+        // The guides hub (DH_Guides_Hub) is built from the course page's components, so it loads the same files.
+        if ( is_page( self::LANDING_ID ) || ( class_exists( 'DH_Guides_Hub' ) && is_page( DH_Guides_Hub::HUB_ID ) ) ) {
             $this->enqueue();
             $dir = __DIR__ . '/assets/';
             $url = DIRECTORY_HELPERS_URL . 'modules/course-box/assets/';
