@@ -1067,8 +1067,7 @@ body:has(.dh-cl) #brx-footer > .gd2-site-footer {
     padding-top: 1.5rem;
   }
   .dh-cl .dh-cl-hero__facts {
-    display: flex;
-    gap: 0.3rem 1rem;
+    gap: 0.25rem;
     margin-top: 1rem;
   }
   .dh-cl .dh-cl-hero__lede {
