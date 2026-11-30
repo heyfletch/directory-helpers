@@ -24,18 +24,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 class DH_Guides_Hub {
     const HUB_ID       = 144070;
     const CHEWY_OPTION = 'dh_guides_hub_chewy';
+    /** The home page section (first banner) that the calculators and costs row follows. */
+    const HOME_AFTER   = 'rakkjc';
 
     public function __construct() {
         add_shortcode( 'dh_guides_hub', array( $this, 'shortcode' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
+        add_filter( 'bricks/frontend/render_element', array( $this, 'home_tools' ), 11, 2 );
     }
 
     public function assets() {
+        $dir = __DIR__ . '/assets/';
+        $url = DIRECTORY_HELPERS_URL . 'modules/guides-hub/assets/';
+        if ( is_front_page() ) {
+            wp_enqueue_style( 'dh-home-tools', $url . 'home-tools.css', array(), (string) filemtime( $dir . 'home-tools.css' ) );
+            return;
+        }
         if ( ! is_page( self::HUB_ID ) ) {
             return;
         }
-        $dir = __DIR__ . '/assets/';
-        $url = DIRECTORY_HELPERS_URL . 'modules/guides-hub/assets/';
         wp_enqueue_style( 'dh-guides-hub', $url . 'guides-hub.css', array( 'dh-course-landing' ), (string) filemtime( $dir . 'guides-hub.css' ) );
     }
 
@@ -111,6 +118,23 @@ class DH_Guides_Hub {
             '/how-much-does-a-dog-cost/' => array( 'How much does a dog cost?', 'First-year and yearly costs by dog size, with a calculator.', 'See the costs' ),
             '/dog-training-cost/'        => array( 'Dog training cost', 'Real prices from trainers in every state.', 'See the prices' ),
         );
+    }
+
+    /** Home page: the four calculator and cost pages as one row of cards, after the first banner. */
+    public function home_tools( $html, $element ) {
+        if ( ! isset( $element->id ) || self::HOME_AFTER !== $element->id || ! is_front_page() ) {
+            return $html;
+        }
+        $tools = self::tools();
+        $o     = '<section class="dh-ht" aria-labelledby="dh-ht-h"><div class="dh-ht__wrap">';
+        $o    .= '<div class="dh-ht__head"><h2 class="dh-ht__h2" id="dh-ht-h">Dog Calculators and Costs</h2><p class="dh-ht__sub">Work out your dog\'s age, your puppy\'s adult size, and what a dog or a trainer costs.</p></div>';
+        $o    .= '<ul class="dh-ht__list">';
+        foreach ( array( '/dog-training-cost/', '/how-much-does-a-dog-cost/', '/dog-age-calculator/', '/puppy-weight-calculator/' ) as $path ) {
+            $t  = $tools[ $path ];
+            $o .= '<li class="dh-ht__card"><a class="dh-ht__title" href="' . esc_url( home_url( $path ) ) . '" data-gd-track="home-tools">' . esc_html( $t[0] ) . '</a><span class="dh-ht__desc">' . esc_html( $t[1] ) . '</span>'
+                . '<span class="dh-ht__go" aria-hidden="true">' . esc_html( $t[2] ) . '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></li>';
+        }
+        return $html . $o . '</ul></div></section>';
     }
 
     private static function chewy() {

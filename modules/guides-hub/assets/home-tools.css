@@ -1,0 +1,121 @@
+/* Home page row: the four calculator and cost pages as tool cards on Sky. Stands alone on the home page, so it uses the theme's own tokens. */
+.dh-ht {
+  --ht-pad: clamp(3rem, 6vw, 5.4rem);
+  --ht-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  margin-bottom: var(--ht-pad);
+  padding-block: var(--ht-pad);
+  background: var(--gd-sky, #dcf1fe);
+  font-family: var(--gd-font-body, "Lexend", system-ui, sans-serif);
+}
+.dh-ht .dh-ht__wrap {
+  display: grid;
+  gap: clamp(1.5rem, 2.5vw, 2.25rem);
+  width: min(var(--gd-content, 1360px), 100% - 2 * var(--gd-gutter, 1.125rem));
+  margin-inline: auto;
+}
+.dh-ht .dh-ht__head {
+  display: grid;
+  gap: 0.625rem;
+}
+.brx-body .dh-ht h2.dh-ht__h2 {
+  margin: 0;
+  font: 700 clamp(1.5rem, 3.7vw, 2.25rem) / 1.05 var(--gd-font-display, "Bricolage Grotesque", "Lexend", system-ui, sans-serif);
+  letter-spacing: -0.02em;
+  color: var(--gd-blue-deep, #034c7c);
+}
+.dh-ht .dh-ht__sub {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--gd-ink, #011e32);
+}
+.dh-ht .dh-ht__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-ht .dh-ht__card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.4rem;
+  margin-bottom: 3px;
+  padding: 1.375rem 1.5rem 1.25rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--gd-sky-dark, #b4e0fd);
+  transition: box-shadow 0.16s var(--ht-ease);
+}
+.dh-ht .dh-ht__card:hover,
+.dh-ht .dh-ht__card:has(a:focus-visible) {
+  box-shadow: 0 3px 0 var(--gd-blue, #0572bd);
+}
+.brx-body .dh-ht a.dh-ht__title {
+  font: 700 1.3125rem/1.2 var(--gd-font-display, "Bricolage Grotesque", "Lexend", system-ui, sans-serif);
+  letter-spacing: -0.01em;
+  color: var(--gd-blue-deep, #034c7c);
+  text-decoration: none;
+}
+/* The whole card is the link. */
+.brx-body .dh-ht a.dh-ht__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.brx-body .dh-ht a.dh-ht__title:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.brx-body .dh-ht a.dh-ht__title:focus-visible::after {
+  outline: 3px solid var(--gd-blue-deep, #034c7c);
+  outline-offset: 2px;
+}
+.dh-ht .dh-ht__desc {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--gd-slate, #5a6a7b);
+}
+.dh-ht .dh-ht__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--gd-blue, #0572bd);
+  pointer-events: none;
+}
+.dh-ht .dh-ht__go svg {
+  transition: transform 0.16s var(--ht-ease);
+}
+.dh-ht .dh-ht__card:hover .dh-ht__go svg {
+  transform: translateX(3px);
+}
+@media (max-width: 1100px) {
+  .dh-ht .dh-ht__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .dh-ht .dh-ht__list {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .brx-body .dh-ht a.dh-ht__title {
+    font-size: 1.1875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-ht .dh-ht__card,
+  .dh-ht .dh-ht__go svg {
+    transition: none;
+  }
+}
