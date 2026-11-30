@@ -99,6 +99,7 @@
   font: 600 1.0625rem/1.1 var(--cl-body);
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     transform 0.16s var(--cl-ease),
     box-shadow 0.16s var(--cl-ease),
@@ -424,7 +425,7 @@
 }
 .dh-cl .dh-cl-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 12rem));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: clamp(1.75rem, 3vw, 2.5rem);
 }
@@ -880,6 +881,13 @@
 /* The yellow close runs straight into the footer on this page, with no white band between them. */
 body:has(.dh-cl) #brx-footer > .gd2-site-footer {
   margin-top: 0;
+}
+
+/* The closing band stacks before its four buttons get too narrow for their labels. */
+@media (max-width: 1200px) {
+  .dh-cl .dh-cl__wrap.dh-cl-close__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---- Tablet: one column, the form right under the promise ---- */
