@@ -28,16 +28,6 @@ class DH_Guides_Hub {
     public function __construct() {
         add_shortcode( 'dh_guides_hub', array( $this, 'shortcode' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
-        add_filter( 'the_content', array( $this, 'preview' ), 1 );
-    }
-
-    /** Pre-launch check only: /guides/?dh_gh_preview=1 shows the new page while the old content is still live. */
-    public function preview( $content ) {
-        if ( isset( $_GET['dh_gh_preview'] ) && is_page( self::HUB_ID ) ) {
-            do_action( 'litespeed_control_set_nocache', 'guides hub preview' );
-            return '[dh_guides_hub]';
-        }
-        return $content;
     }
 
     public function assets() {
