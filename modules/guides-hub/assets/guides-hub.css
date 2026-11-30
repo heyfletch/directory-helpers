@@ -412,7 +412,7 @@
   width: 100%;
   border-radius: 18px;
 }
-.dh-gh .dh-gh-pic__wide {
+.dh-gh .dh-gh-pic img.dh-gh-pic__wide {
   display: none;
 }
 .dh-gh .dh-gh-pic__tag {
@@ -596,10 +596,10 @@
   .dh-gh .dh-gh-pic {
     margin-inline: auto;
   }
-  .dh-gh .dh-gh-pic__narrow {
+  .dh-gh .dh-gh-pic img.dh-gh-pic__narrow {
     display: none;
   }
-  .dh-gh .dh-gh-pic__wide {
+  .dh-gh .dh-gh-pic img.dh-gh-pic__wide {
     display: block;
   }
 }
@@ -644,10 +644,10 @@
   .dh-gh .dh-gh-ad__btn {
     justify-self: stretch;
   }
-  .dh-gh .dh-gh-pic__narrow {
+  .dh-gh .dh-gh-pic img.dh-gh-pic__narrow {
     display: block;
   }
-  .dh-gh .dh-gh-pic__wide {
+  .dh-gh .dh-gh-pic img.dh-gh-pic__wide {
     display: none;
   }
   .dh-gh .dh-gh-tools__list {
