@@ -706,16 +706,34 @@ body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
 		$s = self::$checkout_summary;
 		?>
 <style id="dh-fp-summary-css">
-html.dh-fp-js .dh-fp-collapse{display:none!important}
+html.dh-fp-fold .dh-fp-collapse{display:none!important}
 html.dh-fp-js.dh-fp-plus .gd2-cityfields{display:none!important}
 html.dh-fp-js .gd2-gl-hero,html.dh-fp-js .gd2-gl-form-head{display:none!important}
 html.dh-fp-js #checkout{padding-top:32px!important}
+html.dh-fp-js .gd2-gl-form{margin-top:0!important}
+html.dh-fp-js .gd2-gl-form::before{display:none!important}
 @media (min-width:1101px){html.dh-fp-js .gd2-gl-form-grid{row-gap:0!important}}
 @media (max-width:1100px){html.dh-fp-js .gd2-gl-panel--quiet{display:none!important}html.dh-fp-js .gd2-gl-rail{order:1!important}html.dh-fp-js #checkout{padding-top:20px!important}}
-.dh-fp-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:14px 16px;border:1px solid var(--gd-line,#dce0e5);border-radius:12px;background:var(--gd-mist,#ebf7fe);font-size:1rem;line-height:1.4;color:var(--gd-ink,#011e32)}
-.dh-fp-summary__who{min-width:0;overflow-wrap:anywhere}
-.dh-fp-summary__who strong{font-weight:700}
+html.dh-fp-oneplan .gd2-planfield .ff-el-form-check:not(.dh-fp-chosen){display:none!important}
+html.dh-fp-oneplan .gd2-planfield .ff-el-input--content{grid-template-columns:minmax(0,1fr)!important}
+.dh-fp-allplans{display:none;margin:10px 0 0;padding:6px 0;border:0;background:none;color:var(--gd-blue,#0572bd);font:inherit;font-size:.9375rem;font-weight:600;text-decoration:underline;cursor:pointer}
+html.dh-fp-oneplan .dh-fp-allplans{display:inline-block}
+.dh-fp-summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:14px 16px;border:1px solid var(--gd-line,#dce0e5);border-radius:12px;background:var(--gd-mist,#ebf7fe);font-size:1rem;line-height:1.4;color:var(--gd-ink,#011e32)}
+.dh-fp-summary__who{min-width:0}
+.dh-fp-summary__biz{font-weight:700}
+.dh-fp-summary__mail{white-space:nowrap}
 .dh-fp-summary__edit{flex:0 0 auto;padding:6px 4px;border:0;background:none;color:var(--gd-blue,#0572bd);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.dh-fp-summary.is-stacked{display:block}
+.dh-fp-summary.is-stacked .dh-fp-summary__biz{display:block;padding-right:44px}
+.dh-fp-summary.is-stacked .dh-fp-summary__sep{display:none}
+.dh-fp-summary.is-stacked .dh-fp-summary__mail{display:block;margin-top:2px;overflow-x:auto;scrollbar-width:none}
+.dh-fp-summary__mail::-webkit-scrollbar{display:none}
+.dh-fp-summary.is-stacked .dh-fp-summary__edit{position:absolute;top:8px;right:12px}
+@media (max-width:599px){
+.dh-fp-summary{padding:12px 14px}
+.dh-fp-summary.is-stacked .dh-fp-summary__mail{font-size:.8125rem}
+.dh-fp-summary.is-stacked .dh-fp-summary__edit{top:6px;right:10px}
+}
 </style>
 <script id="dh-fp-summary-js">
 (function(){
@@ -723,22 +741,35 @@ html.dh-fp-js #checkout{padding-top:32px!important}
 		var form=document.querySelector('form[data-form_id="<?php echo (int) self::FORM_ID; ?>"],form.fluent_form_<?php echo (int) self::FORM_ID; ?>');
 		if(!form)return;
 		var groups=form.querySelectorAll('.dh-fp-collapse');if(!groups.length)return;
-		var root=document.documentElement;root.classList.add('dh-fp-js');
+		var root=document.documentElement;root.classList.add('dh-fp-js','dh-fp-fold');
 		var box=document.createElement('div');box.className='dh-fp-summary';
 		var who=document.createElement('div');who.className='dh-fp-summary__who';
-		var b=document.createElement('strong');b.textContent=<?php echo wp_json_encode( $s['business'] ); ?>;
-		who.appendChild(b);who.appendChild(document.createTextNode(' · '+<?php echo wp_json_encode( $s['email'] ); ?>));
+		function span(c,t){var e=document.createElement('span');e.className=c;e.textContent=t;return e;}
+		who.appendChild(span('dh-fp-summary__biz',<?php echo wp_json_encode( $s['business'] ); ?>));
+		who.appendChild(span('dh-fp-summary__sep',' · '));
+		who.appendChild(span('dh-fp-summary__mail',<?php echo wp_json_encode( $s['email'] ); ?>));
 		var edit=document.createElement('button');edit.type='button';edit.className='dh-fp-summary__edit';edit.textContent='Edit';
 		box.appendChild(who);box.appendChild(edit);
 		groups[0].parentNode.insertBefore(box,groups[0]);
-		function expand(){root.classList.remove('dh-fp-js');if(box.parentNode)box.parentNode.removeChild(box);}
+		function fit(){box.classList.remove('is-stacked');var lh=parseFloat(getComputedStyle(who).lineHeight)||22;if(window.innerWidth<600||who.offsetHeight>lh*1.5)box.classList.add('is-stacked');}
+		fit();window.addEventListener('resize',fit);
+		function expand(){root.classList.remove('dh-fp-fold');if(box.parentNode)box.parentNode.removeChild(box);}
 		edit.addEventListener('click',function(){expand();var f=form.querySelector('input[name="names[first_name]"],input[name="email"]');if(f)f.focus();});
 		var mo=new MutationObserver(function(){for(var i=0;i<groups.length;i++){if(groups[i].classList.contains('ff-el-is-error')||groups[i].querySelector('.error,.text-danger')){expand();mo.disconnect();return;}}});
 		for(var i=0;i<groups.length;i++){mo.observe(groups[i],{attributes:true,childList:true,subtree:true});}
 		if(window.jQuery){window.jQuery(form).on('fluentform_submission_failed',expand);}
 		function plan(){var r=form.querySelector('input[name="plan"]:checked');var v=r?String(r.value):'';root.classList.toggle('dh-fp-plus',v==='0'||v==='1');}
 		plan();form.addEventListener('change',function(e){if(e.target&&e.target.name==='plan')plan();});
-	}catch(e){document.documentElement.classList.remove('dh-fp-js');}
+		var picked=form.querySelector('.gd2-planfield input[name="plan"]:checked'),list=form.querySelector('.gd2-planfield .ff-el-input--content');
+		var item=picked&&picked.closest?picked.closest('.ff-el-form-check'):null;
+		if(item&&list){
+			item.classList.add('dh-fp-chosen');
+			var all=document.createElement('button');all.type='button';all.className='dh-fp-allplans';all.textContent='See all plans';
+			list.parentNode.insertBefore(all,list.nextSibling);
+			all.addEventListener('click',function(){root.classList.remove('dh-fp-oneplan');all.parentNode.removeChild(all);});
+			root.classList.add('dh-fp-oneplan');
+		}
+	}catch(e){document.documentElement.classList.remove('dh-fp-js','dh-fp-fold','dh-fp-oneplan');}
 })();
 </script>
 		<?php
