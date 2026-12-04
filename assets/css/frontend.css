@@ -162,3 +162,33 @@
 .brx-body .gd2-owners-tag h3 {
   text-wrap: balance;
 }
+
+/* Profile header card on phones: the badge row sits centered in the card, whether it holds one badge or four. */
+@media (max-width: 640px) {
+  .brx-body .gd2-profile-tag .gd2-badges .dh-accolades {
+    justify-content: center;
+  }
+}
+
+/* Profile photo card below the desktop width: the action buttons move to the bottom bar,
+   so the photo takes the space they leave. Phones get a full-width photo above the checks,
+   tablets get the photo beside the checks. */
+@media (max-width: 820px) {
+  .brx-body .gd2-profile-side .gd2-side-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brx-body .gd2-side-card .gd2-side-photo,
+  .brx-body .gd2-side-card .gd2-side-photo img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (min-width: 481px) and (max-width: 820px) {
+  .brx-body .gd2-profile-side .gd2-side-card:has(.gd2-side-photo):has(.gd2-side-checks li) {
+    grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+  }
+  .brx-body .gd2-side-card:has(.gd2-side-photo) .gd2-side-checks {
+    grid-column: auto;
+  }
+}
