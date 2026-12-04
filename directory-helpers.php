@@ -808,6 +808,12 @@ class Directory_Helpers {
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/featured-billing/featured-billing.php',
                 'class' => 'DH_Featured_Billing'
             ),
+            'featured-preview' => array(
+                'name' => __('Featured Preview', 'directory-helpers'),
+                'description' => __('Private render-time preview of a trainer as the Featured Trainer on their town, home, state and profile pages (?fp=<pid>-<key>), the one-screen payment page with the token, one Featured trainer per town page, view tracking per email tag and the email unsubscribe link. WP-CLI: wp directory-helpers featured-preview issue|recipients|stats.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/featured-preview/featured-preview.php',
+                'class' => 'DH_Featured_Preview'
+            ),
             'contact-email' => array(
                 'name' => __('Contact Email', 'directory-helpers'),
                 'description' => __('Stores a trainer business contact email on the profile, captured from the intake and update forms only when it can be tied to that profile (wp dh-contact-email backfill|review|set).', 'directory-helpers'),

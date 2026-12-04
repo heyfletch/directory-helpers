@@ -549,6 +549,11 @@ class DH_Featured_Billing {
 		$resolved   = array();
 		$unresolved = array();
 		$over       = array();
+		$taken      = array();
+		// One Featured trainer per town page: never add a town that already has another Featured profile.
+		$is_taken = function ( $term_id ) use ( $pid ) {
+			return class_exists( 'DH_Featured_Preview' ) && DH_Featured_Preview::town_featured_pid( (int) $term_id, (int) $pid ) > 0;
+		};
 		foreach ( $requested as $name ) {
 			$term = $this->find_area_term( $name, $primary );
 			if ( ! $term ) {
@@ -556,6 +561,10 @@ class DH_Featured_Billing {
 				continue;
 			}
 			if ( in_array( (int) $term->term_id, $final, true ) ) {
+				continue;
+			}
+			if ( $is_taken( $term->term_id ) ) {
+				$taken[] = $term->name;
 				continue;
 			}
 			if ( count( $final ) >= $allowed ) {
@@ -571,14 +580,14 @@ class DH_Featured_Billing {
 				if ( count( $final ) >= $allowed ) {
 					break;
 				}
-				if ( in_array( (int) $row->term_id, $final, true ) ) {
+				if ( in_array( (int) $row->term_id, $final, true ) || $is_taken( $row->term_id ) ) {
 					continue;
 				}
 				$final[]   = (int) $row->term_id;
 				$nearest[] = $row->name . ' (' . round( $row->distance ) . ' mi)';
 			}
 		}
-		return compact( 'primary', 'current', 'final', 'resolved', 'unresolved', 'over', 'nearest' );
+		return compact( 'primary', 'current', 'final', 'resolved', 'unresolved', 'over', 'nearest', 'taken' );
 	}
 
 	private function describe_areas( array $areas ) {
@@ -590,6 +599,7 @@ class DH_Featured_Billing {
 			'unresolved' => $areas['unresolved'],
 			'over'       => $areas['over'],
 			'nearest'    => $areas['nearest'],
+			'taken'      => isset( $areas['taken'] ) ? $areas['taken'] : array(),
 		);
 	}
 
