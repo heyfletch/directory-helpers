@@ -648,9 +648,10 @@ class DH_Featured_Preview {
 body.brx-body{padding-bottom:var(--dh-fp-h,96px)!important}
 .dh-fp-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:var(--gd-blue-deep,#034c7c);color:#fff;font-family:var(--gd-font-body,Lexend,system-ui,sans-serif);box-shadow:0 -10px 28px -12px rgba(1,30,50,.55);border-top:3px solid var(--gd-yellow,#ffd64f)}
 .dh-fp-bar *{box-sizing:border-box}
-.dh-fp-bar__in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"say nav cta";align-items:center;gap:12px 24px;width:min(var(--gd-content,1360px),100% - 2 * var(--gd-gutter,1.25rem));margin:0 auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px))}
-.dh-fp-say{grid-area:say;margin:0;font-size:1rem;font-weight:600;line-height:1.3;white-space:nowrap;color:#fff}
-.dh-fp-nav{grid-area:nav;display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dh-fp-bar__in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"left cta";align-items:center;gap:12px 24px;width:min(var(--gd-content,1360px),100% - 2 * var(--gd-gutter,1.25rem));margin:0 auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.dh-fp-bar__left{grid-area:left;display:flex;align-items:center;gap:24px;min-width:0}
+.dh-fp-say{flex:0 0 auto;margin:0;font-size:1rem;font-weight:600;line-height:1.3;white-space:nowrap;color:#fff}
+.dh-fp-nav{flex:1 1 auto;display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dh-fp-nav::-webkit-scrollbar{display:none}
 .dh-fp-bar a.dh-fp-link{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:#fff;font-size:.9375rem;font-weight:500;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .dh-fp-bar a.dh-fp-link:hover{background:rgba(255,255,255,.12)}
@@ -660,10 +661,11 @@ body.brx-body{padding-bottom:var(--dh-fp-h,96px)!important}
 .dh-fp-bar a.dh-fp-cta:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
 .dh-fp-bar a:focus-visible{outline:3px solid var(--gd-yellow,#ffd64f);outline-offset:2px}
 .dh-fp-taken-note{grid-area:cta;margin:0;font-size:1rem;font-weight:600;color:var(--gd-yellow,#ffd64f);white-space:nowrap}
-@media (max-width:1180px){.dh-fp-bar__in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"say cta" "nav cta";gap:10px 24px}}
+@media (max-width:1180px){.dh-fp-bar__left{flex-direction:column;align-items:stretch;gap:10px}}
 @media (max-width:767px){
 body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
-.dh-fp-bar__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "nav" "cta";gap:12px;width:100%;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.dh-fp-bar__left{gap:12px}
+.dh-fp-bar__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "cta";gap:12px;width:100%;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 .dh-fp-say{padding:0 16px;font-size:.9375rem}
 .dh-fp-nav{padding:0 16px;scroll-padding:0 16px}
 .dh-fp-bar a.dh-fp-link{min-height:40px;padding:0 14px;font-size:.875rem}
@@ -673,8 +675,10 @@ body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
 </style>
 <div class="dh-fp-bar" id="dh-fp-bar" role="region" aria-label="Private preview">
 	<div class="dh-fp-bar__in">
-		<p class="dh-fp-say">Private preview. Only you can see it.</p>
-		<nav class="dh-fp-nav" aria-label="Preview pages"><?php echo $nav; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url/esc_html above ?></nav>
+		<div class="dh-fp-bar__left">
+			<p class="dh-fp-say">Private preview. Only you can see it.</p>
+			<nav class="dh-fp-nav" aria-label="Preview pages"><?php echo $nav; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url/esc_html above ?></nav>
+		</div>
 		<?php echo $cta; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url/esc_html above ?>
 	</div>
 </div>
