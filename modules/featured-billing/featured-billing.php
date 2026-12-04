@@ -615,33 +615,59 @@ class DH_Featured_Billing {
 		if ( '' === $name ) {
 			return null;
 		}
-		$candidates = array();
-		if ( $state ) {
-			$term = get_term_by( 'slug', sanitize_title( $name . ' ' . $state ), 'area' );
-			if ( $term ) {
-				$candidates[] = $term;
-			}
-		}
-		if ( ! $candidates ) {
-			$terms = get_terms( array( 'taxonomy' => 'area', 'hide_empty' => false, 'name__like' => $name, 'number' => 50 ) );
-			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-				// Term names come in three shapes: "Sherman - TX", "Leonard (TX)", "McKinney".
-				$stem = strtolower( trim( preg_replace( '/\s*(?:[-,]\s*[A-Za-z]{2}|\([A-Za-z]{2,}\))$/', '', $term->name ) ) );
-				if ( $stem !== strtolower( $name ) ) {
-					continue;
+		foreach ( $this->name_variants( $name ) as $try ) {
+			$candidates = array();
+			if ( $state ) {
+				$term = get_term_by( 'slug', sanitize_title( $try . ' ' . $state ), 'area' );
+				if ( $term ) {
+					$candidates[] = $term;
 				}
-				if ( $state && ! preg_match( '/-' . preg_quote( $state, '/' ) . '$/', $term->slug ) ) {
-					continue;
-				}
-				$candidates[] = $term;
 			}
-		}
-		foreach ( $candidates as $term ) {
-			if ( $this->city_listing_id( $term->term_id ) ) {
-				return $term;
+			if ( ! $candidates ) {
+				$terms = get_terms( array( 'taxonomy' => 'area', 'hide_empty' => false, 'name__like' => $try, 'number' => 50 ) );
+				foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+					// Term names come in three shapes: "Sherman - TX", "Leonard (TX)", "McKinney".
+					$stem = strtolower( trim( preg_replace( '/\s*(?:[-,]\s*[A-Za-z]{2}|\([A-Za-z]{2,}\))$/', '', $term->name ) ) );
+					if ( $stem !== strtolower( $try ) ) {
+						continue;
+					}
+					if ( $state && ! preg_match( '/-' . preg_quote( $state, '/' ) . '$/', $term->slug ) ) {
+						continue;
+					}
+					$candidates[] = $term;
+				}
+			}
+			foreach ( $candidates as $term ) {
+				if ( $this->city_listing_id( $term->term_id ) ) {
+					return $term;
+				}
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The name as typed first, then its other common spellings: "Mount Pleasant" is stored as
+	 * "Mt Pleasant", and the same goes for Saint / St and Fort / Ft, in both directions.
+	 */
+	private function name_variants( $name ) {
+		$out = array( $name );
+		foreach ( array( 'Mount' => 'Mt', 'Saint' => 'St', 'Fort' => 'Ft' ) as $long => $short ) {
+			if ( preg_match( '/^(?:' . $long . '|' . $short . '\.?)\s+(.+)$/i', $name, $m ) ) {
+				$out[] = $long . ' ' . $m[1];
+				$out[] = $short . ' ' . $m[1];
+				$out[] = $short . '. ' . $m[1];
+			}
+		}
+		$seen = array();
+		foreach ( $out as $i => $v ) {
+			$k = strtolower( $v );
+			if ( isset( $seen[ $k ] ) ) {
+				unset( $out[ $i ] );
+			}
+			$seen[ $k ] = true;
+		}
+		return array_values( $out );
 	}
 
 	private function city_part( $name ) {
