@@ -21,8 +21,12 @@ class DH_Featured_Preview_CLI extends WP_CLI_Command {
 	 * <pid>
 	 * : Published profile post id.
 	 *
-	 * [--first=<first name>]
-	 * [--last=<last name>]
+	 * [--first=<first>]
+	 * : Trainer's first name.
+	 *
+	 * [--last=<last>]
+	 * : Trainer's last name.
+	 *
 	 * [--email=<email>]
 	 * : Stored on the profile only to prefill the payment page when the token is valid.
 	 *
