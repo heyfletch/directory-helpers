@@ -150,8 +150,8 @@ class DH_OR_Report {
         return $msg + array( 'result' => $ok ? 'sent' : 'failed' );
     }
     /**
-     * Appends "Featured Placement emails, last 7 days": one row per email version (A, B, and the
-     * January puppy season email from 2027-01-04 on) from DH_Featured_Preview::stats( 7 ).
+     * Appends "Featured Placement emails, last 7 days": one row per email version (A, B, the monthly
+     * numbers email, and the January puppy season email from 2027-01-04 on) from DH_Featured_Preview::stats( 7 ).
      * Leaves the message as it is when the featured-preview module is not loaded or fails.
      */
     public static function with_featured( array $msg, $today ) {
@@ -163,7 +163,7 @@ class DH_OR_Report {
         } catch ( \Throwable $e ) {
             return $msg;
         }
-        $rows = array( 'a' => 'Version A', 'b' => 'Version B' );
+        $rows = array( 'a' => 'Version A', 'b' => 'Version B', 'num' => 'Monthly numbers email' );
         if ( $today >= '2027-01-04' ) {
             $rows['jan'] = 'January puppy season email';
         }

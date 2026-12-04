@@ -885,7 +885,7 @@ html.dh-fp-oneplan .dh-fp-allplans{display:inline-block}
 		$table = self::table();
 		$since = $days > 0 ? gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS ) : '1970-01-01 00:00:00';
 		$out   = array();
-		foreach ( array( 'a', 'b', 'jan' ) as $t ) {
+		foreach ( array( 'a', 'b', 'jan', 'num' ) as $t ) {
 			$out[ $t ] = array( 'trainers_opened_preview' => 0, 'preview_views' => 0, 'payment_page_views' => 0, 'paid' => 0 );
 		}
 		$rows = $wpdb->get_results( $wpdb->prepare(
