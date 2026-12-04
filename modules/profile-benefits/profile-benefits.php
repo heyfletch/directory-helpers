@@ -34,8 +34,10 @@ class DH_Profile_Benefits {
         }
         echo '<style id="dh-featured-owner-box">@media (min-width:901px){'
             . '.brx-body .gd2-owners-grid .gd2-owners-col{grid-column:1/-1}'
-            . '.brx-body .gd2-owners-grid .gd2-owners-tag:has(.dh-celebration){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gd-space-10);align-items:center}'
-            . '}</style>' . "\n";
+            . '.brx-body .gd2-owners-grid .gd2-owners-tag:has(.dh-celebration){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gd-space-10);align-items:start}'
+            . '.brx-body .gd2-owners-box .gd2-owners-tag .dh-celebration{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}'
+            . '.brx-body .gd2-owners-box{row-gap:var(--gd-space-6)}'
+            . '}.brx-body .gd2-owners-box .gd2-owners-tag > .brxe-block{gap:var(--gd-space-4)}</style>' . "\n";
     }
 
     /**
