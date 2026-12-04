@@ -303,6 +303,15 @@ class DH_Featured_Preview {
 	 * Render-time Featured
 	 * ---------------------------------------------------------------- */
 
+	/** town_taken() for the previewed profile, once per request. */
+	private static function preview_town_taken() {
+		static $taken = null;
+		if ( null === $taken ) {
+			$taken = self::town_taken( self::$pid, self::$pages );
+		}
+		return $taken;
+	}
+
 	/** get_post_metadata: the preview profile reads as Featured for this request. */
 	public function featured_meta( $value, $object_id, $meta_key, $single ) {
 		if ( (int) $object_id !== self::$pid || self::$in_meta_filter ) {
@@ -337,6 +346,9 @@ class DH_Featured_Preview {
 		try {
 			$bands = array( 'town' => self::TOWN_BAND_LOOP, 'state' => self::STATE_BAND_LOOP, 'home' => self::HOME_BAND_LOOP );
 			$pid   = self::$pid;
+			if ( 'town' === self::$context && self::preview_town_taken() ) {
+				return $query_vars; // The town already has its one Featured trainer: show the town page as it is.
+			}
 			if ( isset( $bands[ self::$context ] ) && $bands[ self::$context ] === $element_id ) {
 				$probe                  = $query_vars;
 				$probe['fields']        = 'ids';
@@ -478,7 +490,7 @@ class DH_Featured_Preview {
 	}
 
 	private static function taken_html() {
-		return '<p class="dh-fp-taken" style="margin:1.5rem 0;font-size:1.25rem;font-weight:600;color:var(--gd-blue-deep,#034c7c);">That Featured spot was just taken.</p>';
+		return '<style id="dh-fp-taken-css">.gd2-gl-rail,.gd2-gl-form-head,.gd2-gl-form-foot{display:none!important}</style><p class="dh-fp-taken" style="margin:1.5rem 0;font-size:1.25rem;font-weight:600;color:var(--gd-blue-deep,#034c7c);">That Featured spot was just taken.</p>';
 	}
 
 	/** [fluentform id="9"] rendered as a shortcode (in case the page ever uses one). */
@@ -648,10 +660,10 @@ body.brx-body{padding-bottom:var(--dh-fp-h,96px)!important}
 .dh-fp-bar a.dh-fp-cta:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
 .dh-fp-bar a:focus-visible{outline:3px solid var(--gd-yellow,#ffd64f);outline-offset:2px}
 .dh-fp-taken-note{grid-area:cta;margin:0;font-size:1rem;font-weight:600;color:var(--gd-yellow,#ffd64f);white-space:nowrap}
-@media (max-width:1180px){.dh-fp-bar__in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"say cta" "nav nav";gap:10px 16px}}
+@media (max-width:1180px){.dh-fp-bar__in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"say cta" "nav cta";gap:10px 24px}}
 @media (max-width:767px){
 body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
-.dh-fp-bar__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "nav" "cta";gap:10px;width:100%;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.dh-fp-bar__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "nav" "cta";gap:12px;width:100%;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 .dh-fp-say{padding:0 16px;font-size:.9375rem}
 .dh-fp-nav{padding:0 16px;scroll-padding:0 16px}
 .dh-fp-bar a.dh-fp-link{min-height:40px;padding:0 14px;font-size:.875rem}
@@ -675,14 +687,13 @@ body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
 		if(window.ResizeObserver){new ResizeObserver(pad).observe(bar);}else{window.addEventListener('resize',pad);}
 		var cur=bar.querySelector('.dh-fp-link.is-current');
 		if(cur&&cur.scrollIntoView){var nav=cur.parentNode;nav.scrollLeft=Math.max(0,cur.offsetLeft-nav.offsetLeft-16);}
-		<?php if ( 'town' === self::$context ) : ?>
+		<?php if ( in_array( self::$context, array( 'town', 'home', 'state' ), true ) ) : ?>
 		window.addEventListener('load',function(){
 			var band=document.querySelector('<?php echo esc_js( self::SHOT_SELECTOR ); ?>');if(!band)return;
-			var r=band.getBoundingClientRect(),limit=window.innerHeight-bar.offsetHeight;
-			if(r.top<0||r.top>limit-120){
-				var head=document.getElementById('brx-header'),h=head?head.offsetHeight:0;
-				window.scrollTo(0,Math.max(0,window.pageYOffset+r.top-h-16));
-			}
+			var head=document.getElementById('brx-header'),hp=head?getComputedStyle(head).position:'',top=(head&&(hp==='sticky'||hp==='fixed')?head.offsetHeight:0)+16;
+			var r=band.getBoundingClientRect(),bottom=window.innerHeight-bar.offsetHeight-16,by=0;
+			if(r.top<top){by=r.top-top;}else if(r.bottom>bottom){by=Math.min(r.bottom-bottom,r.top-top);}
+			if(by){window.scrollTo({top:Math.max(0,window.pageYOffset+by),behavior:'instant'});}
 		});
 		<?php endif; ?>
 	}catch(e){}
@@ -697,6 +708,10 @@ body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
 <style id="dh-fp-summary-css">
 html.dh-fp-js .dh-fp-collapse{display:none!important}
 html.dh-fp-js.dh-fp-plus .gd2-cityfields{display:none!important}
+html.dh-fp-js .gd2-gl-hero,html.dh-fp-js .gd2-gl-form-head{display:none!important}
+html.dh-fp-js #checkout{padding-top:32px!important}
+@media (min-width:1101px){html.dh-fp-js .gd2-gl-form-grid{row-gap:0!important}}
+@media (max-width:1100px){html.dh-fp-js .gd2-gl-panel--quiet{display:none!important}html.dh-fp-js .gd2-gl-rail{order:1!important}html.dh-fp-js #checkout{padding-top:20px!important}}
 .dh-fp-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:14px 16px;border:1px solid var(--gd-line,#dce0e5);border-radius:12px;background:var(--gd-mist,#ebf7fe);font-size:1rem;line-height:1.4;color:var(--gd-ink,#011e32)}
 .dh-fp-summary__who{min-width:0;overflow-wrap:anywhere}
 .dh-fp-summary__who strong{font-weight:700}
@@ -731,6 +746,7 @@ html.dh-fp-js.dh-fp-plus .gd2-cityfields{display:none!important}
 
 	/** View beacon + GA4 / AnalyticsWP events, only with a v tag, never for admins or picture mode. */
 	private function print_beacon() {
+		// The tag never names the analytics plugin in one word: Perfmatters holds any script that does until the visitor taps or scrolls.
 		if ( ! self::$tag || self::$shot || current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -752,7 +768,7 @@ html.dh-fp-js.dh-fp-plus .gd2-cityfields{display:none!important}
 			if(navigator.sendBeacon){navigator.sendBeacon(d.ajax,f);}else{fetch(d.ajax,{method:'POST',body:f,credentials:'same-origin',keepalive:true});}}catch(e){}
 		var props={tag:d.v,page_type:d.page};
 		try{window.dataLayer=window.dataLayer||[];var g=window.gtag||function(){window.dataLayer.push(arguments);};g('event',d.event,props);}catch(e){}
-		try{if(window.AnalyticsWP&&typeof window.AnalyticsWP.event==='function'){window.AnalyticsWP.event(d.event,props);}}catch(e){}
+		try{var aw=window['Analytics'+'WP'];if(aw&&typeof aw.event==='function'){aw.event(d.event,props);}}catch(e){}
 	}
 	function later(){setTimeout(send,1200);}
 	if(document.readyState==='complete'){later();}else{window.addEventListener('load',later);}
@@ -958,7 +974,8 @@ html.dh-fp-js.dh-fp-plus .gd2-cityfields{display:none!important}
 			'label'      => $best['label'],
 			'place'      => $place,
 			'place_line' => $place_line,
-			'image_url'  => home_url( '/badge/' . (int) $pid . '/' . $best['type'] . '.svg' ),
+			'image_url'  => null, // The badges module serves SVG only, and Gmail does not show SVG.
+			'svg_url'    => home_url( '/badge/' . (int) $pid . '/' . $best['type'] . '.svg' ),
 			'code_url'   => get_permalink( $pid ),
 		);
 	}
