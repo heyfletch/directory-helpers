@@ -1402,6 +1402,10 @@ class DH_Featured_Billing {
 
 	private function mail( $to, $subject, $html ) {
 		$headers = array( 'Content-Type: text/html; charset=UTF-8', 'From: Goody Doggy <' . self::ADMIN_EMAIL . '>', 'Reply-To: ' . self::ADMIN_EMAIL );
+		// Joe gets a blind copy of every email that goes to a trainer.
+		if ( 0 !== strcasecmp( trim( (string) $to ), self::ADMIN_EMAIL ) ) {
+			$headers[] = 'Bcc: ' . self::ADMIN_EMAIL;
+		}
 		$sent    = wp_mail( $to, $subject, $html, $headers );
 		error_log( '[DH Featured Billing] mail to ' . $to . ' "' . $subject . '": ' . ( $sent ? 'sent' : 'FAILED' ) );
 		return $sent;

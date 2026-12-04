@@ -39,6 +39,10 @@ class DH_OR_Mailer {
             $headers[] = 'List-Unsubscribe: <' . $ctx['unsubscribe_url'] . '>';
             $headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
         }
+        // Joe gets a blind copy of every email that goes to a trainer.
+        if ( 'trainer' === $role && 0 !== strcasecmp( trim( (string) $to ), DH_OR_Messages::JOE_EMAIL ) ) {
+            $headers[] = 'Bcc: ' . DH_OR_Messages::JOE_EMAIL;
+        }
 
         if ( DH_OR_Settings::get( 'kill_switch' ) ) {
             DH_OR_Store::add_event( $request_id, $route_id, 'message_blocked', array( 'kind' => $kind, 'reason' => 'kill_switch' ) );
