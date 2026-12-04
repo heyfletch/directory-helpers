@@ -20,6 +20,33 @@ class DH_Profile_Benefits {
         add_filter('body_class', array($this, 'add_body_class'));
         // Grow / Mediavine Control Panel enqueue the ad script wrapper at priority 11.
         add_action('wp_enqueue_scripts', array($this, 'maybe_remove_ads_script'), 20);
+        add_filter('bricks/frontend/render_element', array($this, 'hide_upgrade_offer'), 10, 2);
+    }
+
+    /**
+     * Whether this profile is Featured (ACF `featured` above 0). A Featured trainer's own page
+     * carries no course signup box, no Ask trainers box and no Get Featured offer.
+     */
+    public static function is_featured_profile($post_id = null) {
+        $post_id = $post_id ? $post_id : get_queried_object_id();
+        if (!$post_id || get_post_type($post_id) !== 'profile') {
+            return false;
+        }
+        return (float) get_post_meta($post_id, 'featured', true) > 0;
+    }
+
+    /**
+     * Drop the "Upgrade Your Profile - Get Featured!" block (class gd2-owners-tag--up in the
+     * profile templates) on a Featured trainer's page.
+     */
+    public function hide_upgrade_offer($html, $element) {
+        if (!is_string($html) || false === strpos($html, 'gd2-owners-tag--up') || !is_singular('profile')) {
+            return $html;
+        }
+        if (!preg_match('/^\s*<[a-z0-9]+\b[^>]*\bclass="[^"]*\bgd2-owners-tag--up\b/i', $html)) {
+            return $html;
+        }
+        return self::is_featured_profile() ? '' : $html;
     }
 
     /**

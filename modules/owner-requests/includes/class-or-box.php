@@ -87,6 +87,10 @@ class DH_OR_Box {
         if ( self::$rendered ) {
             return '';
         }
+        // A Featured trainer's own page does not carry the box.
+        if ( is_singular( 'profile' ) && class_exists( 'DH_Profile_Benefits' ) && DH_Profile_Benefits::is_featured_profile( (int) get_queried_object_id() ) ) {
+            return '';
+        }
         if ( ! DH_OR_Settings::visitor_allowed() ) {
             return '';
         }

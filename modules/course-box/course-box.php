@@ -81,6 +81,10 @@ class DH_Course_Box {
         if ( 'profile' === $type && class_exists( 'DH_Profile_Status_Notice' ) && in_array( (int) get_queried_object_id(), DH_Profile_Status_Notice::excluded_profile_ids(), true ) ) {
             return $html;
         }
+        // A Featured trainer's own page does not carry the box.
+        if ( 'profile' === $type && class_exists( 'DH_Profile_Benefits' ) && DH_Profile_Benefits::is_featured_profile( (int) get_queried_object_id() ) ) {
+            return $html;
+        }
         $placement = array( 'city-listing' => 'city-page', 'state-listing' => 'state-page', 'profile' => 'profile' );
         $box       = $this->render( $placement[ $type ], 'slim' );
         // The Owner Requests box was prepended to this section's html; the course box goes between the two.
