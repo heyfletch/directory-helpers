@@ -21,6 +21,21 @@ class DH_Profile_Benefits {
         // Grow / Mediavine Control Panel enqueue the ad script wrapper at priority 11.
         add_action('wp_enqueue_scripts', array($this, 'maybe_remove_ads_script'), 20);
         add_filter('bricks/frontend/render_element', array($this, 'hide_upgrade_offer'), 10, 2);
+        add_action('wp_head', array($this, 'featured_owner_box_css'), 30);
+    }
+
+    /**
+     * With the Get Featured offer gone, the Listing Tools cards take the full width on wide
+     * screens and the badge card puts its text and its badges side by side.
+     */
+    public function featured_owner_box_css() {
+        if (!is_singular('profile') || !self::is_featured_profile()) {
+            return;
+        }
+        echo '<style id="dh-featured-owner-box">@media (min-width:901px){'
+            . '.brx-body .gd2-owners-grid .gd2-owners-col{grid-column:1/-1}'
+            . '.brx-body .gd2-owners-grid .gd2-owners-tag:has(.dh-celebration){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gd-space-10);align-items:center}'
+            . '}</style>' . "\n";
     }
 
     /**
