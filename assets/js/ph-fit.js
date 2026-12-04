@@ -97,3 +97,42 @@
 		document.addEventListener( t, swap, { capture: true, passive: true } );
 	} );
 } )();
+
+/**
+ * Popup mis-tap guard (rides in this file for the same reason as the block above: every cached
+ * page already loads it, so it reaches the whole site with no page purge; to switch it off, set
+ * GUARD_MS to 0 and purge this file's URL at Cloudflare).
+ *
+ * The sponsor popup (#chewyPopup) opens in the middle of the screen while a visitor is scrolling or
+ * tapping, and 72% of its recorded Lemonade clicks came within two seconds of it opening: taps
+ * meant for the page. For GUARD_MS after the popup opens, a click anywhere on it is dropped, so it
+ * neither follows the sponsor link, closes the popup, nor reaches the click tracker. The listener
+ * sits on window in the capture phase, ahead of the tracker's document listener.
+ */
+( function () {
+	var GUARD_MS = 1500;
+	var shownAt = 0;
+
+	function watch() {
+		var pop = document.getElementById( 'chewyPopup' );
+		if ( ! pop || ! GUARD_MS || ! window.MutationObserver ) { return; }
+		var was = pop.classList.contains( 'is-visible' );
+		new MutationObserver( function () {
+			var now = pop.classList.contains( 'is-visible' );
+			if ( now && ! was ) { shownAt = Date.now(); }
+			was = now;
+		} ).observe( pop, { attributes: true, attributeFilter: [ 'class' ] } );
+		window.addEventListener( 'click', function ( e ) {
+			if ( shownAt && Date.now() - shownAt < GUARD_MS && pop.contains( e.target ) ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+			}
+		}, true );
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', watch );
+	} else {
+		watch();
+	}
+} )();
