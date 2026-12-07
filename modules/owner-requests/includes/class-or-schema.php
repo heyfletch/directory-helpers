@@ -160,7 +160,8 @@ class DH_OR_Schema {
 
         // Routes made before by_video was stored: a video-open request sent past the widest radius went out as a video lead.
         if ( (int) get_option( self::VERSION_OPTION ) < 6 ) {
-            $wpdb->query( "UPDATE {$routes} r INNER JOIN {$requests} q ON q.id = r.request_id SET r.by_video = 1 WHERE q.video_ok = 1 AND r.distance > 50" );
+            $widest = (float) max( array_map( 'floatval', (array) DH_OR_Settings::get( 'radii' ) ) );
+            $wpdb->query( $wpdb->prepare( "UPDATE {$routes} r INNER JOIN {$requests} q ON q.id = r.request_id SET r.by_video = 1 WHERE q.video_ok = 1 AND r.distance > %f", $widest ) );
         }
 
         update_option( self::VERSION_OPTION, self::DB_VERSION, false );
