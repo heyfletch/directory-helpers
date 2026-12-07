@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class DH_OR_Schema {
 
-    const DB_VERSION     = '5';
+    const DB_VERSION     = '6';
     const VERSION_OPTION = 'dh_or_db_version';
 
     public static function table( $name ) {
@@ -69,6 +69,7 @@ class DH_OR_Schema {
             problem_text text,
             chips varchar(255) NOT NULL DEFAULT '',
             dog_age varchar(12) NOT NULL DEFAULT '',
+            dog_name varchar(30) NOT NULL DEFAULT '',
             format varchar(32) NOT NULL DEFAULT '',
             video_ok tinyint(1) NOT NULL DEFAULT 0,
             specialty_primary varchar(20) NOT NULL DEFAULT '',
@@ -107,6 +108,7 @@ class DH_OR_Schema {
             lane char(1) NOT NULL DEFAULT 'A',
             rank_pos tinyint(3) unsigned NOT NULL DEFAULT 0,
             distance decimal(6,1) NOT NULL DEFAULT 0,
+            by_video tinyint(1) NOT NULL DEFAULT 0,
             score decimal(6,3) NOT NULL DEFAULT 0,
             fit_notes varchar(255) NOT NULL DEFAULT '',
             is_viewed tinyint(1) NOT NULL DEFAULT 0,
@@ -155,6 +157,11 @@ class DH_OR_Schema {
             lng decimal(8,5) NOT NULL,
             PRIMARY KEY  (zip)
         ) {$charset};" );
+
+        // Routes made before by_video was stored: a video-open request sent past the widest radius went out as a video lead.
+        if ( (int) get_option( self::VERSION_OPTION ) < 6 ) {
+            $wpdb->query( "UPDATE {$routes} r INNER JOIN {$requests} q ON q.id = r.request_id SET r.by_video = 1 WHERE q.video_ok = 1 AND r.distance > 50" );
+        }
 
         update_option( self::VERSION_OPTION, self::DB_VERSION, false );
     }

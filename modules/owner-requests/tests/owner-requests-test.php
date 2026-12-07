@@ -439,7 +439,16 @@ $video_msg = DH_OR_Messages::trainer_notice( array(
     'notified_count' => 5, 'open_url' => 'https://example.test/t/', 'optout_url' => 'https://example.test/o/', 'postal' => 'P',
 ) );
 check_true( 'video notice does not claim a distance', false === strpos( $video_msg['text'], 'miles from your listing' ) );
-check_true( 'video notice says why the trainer got it', false !== strpos( $video_msg['text'], 'open to video sessions and your listing offers them' ) );
+check_true( 'video notice says it is a remote video lead', false !== strpos( $video_msg['text'], 'This is a remote video training opportunity. The dog owner is in Milwaukee, but is open to live video sessions.' ) );
+check_true( 'video notice gives the miles and video', false !== strpos( $video_msg['text'], 'Distance: 577 miles, but open to video training' ) );
+check( 'video notice subject', $video_msg['subject'], 'Remote video training lead: a dog owner in Milwaukee' );
+check_true( 'video notice offer never names the dog owner city', false === strpos( $video_msg['text'], 'near Milwaukee' ) );
+
+$remote_reply = DH_OR_Messages::trainer_reply_script( array( 'owner_first_name' => 'Nancy', 'dog_name' => 'Angel', 'specialties' => array( 'basic', 'leash', 'jumping' ), 'remote' => true, 'trainer_name' => 'Rollins Family Dog Training' ) );
+check( 'remote reply script', $remote_reply['text'], "Hi Nancy,\n\nI received your interest in dog training for Angel. I would love to help!\n\nMy live video sessions over Zoom or FaceTime are a perfect fit for basic obedience, leash pulling, and jumping on people.\n\nWhat's your availability for an initial consultation?\n\nBest,\nRollins Family Dog Training" );
+check( 'remote reply subject', $remote_reply['subject'], 'Dog training for Angel' );
+$local_reply = DH_OR_Messages::trainer_reply_script( array( 'owner_first_name' => 'Sharon', 'dog_name' => '', 'specialties' => array( 'basic', 'leash' ), 'remote' => false, 'trainer_name' => 'Rollins Family Dog Training' ) );
+check( 'local reply script', $local_reply['text'], "Hi Sharon,\n\nI received your interest in dog training. I would love to help!\n\nHelping dog owners with basic obedience and leash pulling is the exact kind of help I provide.\n\nWhat's your availability for an initial consultation?\n\nBest,\nRollins Family Dog Training" );
 $unplaced_msg = DH_OR_Messages::trainer_notice( array(
     'trainer_name' => 'No Pin Training', 'city' => 'Milwaukee', 'zip' => '53202', 'distance' => 0, 'unplaced' => true,
     'text' => 'My dog pulls.', 'specialties' => array(), 'dog_age' => 'adult', 'format' => 'home', 'flags' => array(),

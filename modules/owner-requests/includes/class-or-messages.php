@@ -105,6 +105,40 @@ class DH_OR_Messages {
         return implode( ', ', $out );
     }
 
+    /**
+     * The trainer's ready-to-send first reply to a dog owner, shown on the trainer's request page.
+     *
+     * $d: owner_first_name, dog_name, specialties[], remote (outside the trainer's area, open to video), trainer_name.
+     * Returns subject and text.
+     */
+    public static function trainer_reply_script( array $d ) {
+        $issues = array();
+        foreach ( $d['specialties'] as $k ) {
+            if ( isset( self::SPECIALTY_LABELS[ $k ] ) ) {
+                $issues[] = strtolower( self::SPECIALTY_LABELS[ $k ] );
+            }
+        }
+        if ( count( $issues ) > 2 ) {
+            $last   = array_pop( $issues );
+            $issues = implode( ', ', $issues ) . ', and ' . $last;
+        } else {
+            $issues = implode( ' and ', $issues );
+        }
+        $dog  = trim( (string) $d['dog_name'] );
+        $text = 'Hi ' . ( '' !== $d['owner_first_name'] ? $d['owner_first_name'] : 'there' ) . ",\n\n";
+        $text .= ( '' !== $dog ? 'I received your interest in dog training for ' . $dog . '.' : 'I received your interest in dog training.' ) . " I would love to help!\n\n";
+        if ( ! empty( $d['remote'] ) ) {
+            $text .= 'My live video sessions over Zoom or FaceTime are a perfect fit for ' . ( '' !== $issues ? $issues : 'the training you described' ) . ".\n\n";
+        } else {
+            $text .= 'Helping dog owners with ' . ( '' !== $issues ? $issues : 'the training you described' ) . " is the exact kind of help I provide.\n\n";
+        }
+        $text .= "What's your availability for an initial consultation?\n\nBest,\n" . $d['trainer_name'];
+        return array(
+            'subject' => '' !== $dog ? 'Dog training for ' . $dog : 'Your dog training request',
+            'text'    => $text,
+        );
+    }
+
     /** "(301) 821-2288" from a US number in any format; '' when it is not 10 digits. */
     public static function format_phone( $raw ) {
         $d = preg_replace( '/\D/', '', (string) $raw );
@@ -211,14 +245,18 @@ class DH_OR_Messages {
     public static function trainer_notice( array $d ) {
         $first   = ! isset( $d['first'] ) || ! empty( $d['first'] );
         $where   = $d['city'] ? 'near ' . $d['city'] : 'near ZIP ' . $d['zip'];
-        $subject = ( $first ? 'A dog owner ' : 'Another dog owner ' ) . $where . ' is looking for a trainer';
+        $remote  = ! empty( $d['by_video'] );
+        $in_city = $d['city'] ? 'in ' . $d['city'] : 'in ZIP ' . $d['zip'];
+        $subject = $remote
+            ? 'Remote video training lead: a dog owner ' . $in_city
+            : ( $first ? 'A dog owner ' : 'Another dog owner ' ) . $where . ' is looking for a trainer';
         $age     = isset( self::AGE_LABELS[ $d['dog_age'] ] ) ? self::AGE_LABELS[ $d['dog_age'] ] : 'Not given';
         $fmt     = self::format_label( $d['format'] );
         $help    = self::specialty_list( $d['specialties'] );
         $miles   = (int) round( $d['distance'] );
         $dist    = $miles <= 1 ? 'about 1 mile from your business' : 'about ' . $miles . ' miles from your business';
-        if ( ! empty( $d['by_video'] ) ) {
-            $dist = 'not a factor. The dog owner is open to video sessions and your listing offers them';
+        if ( $remote ) {
+            $dist = $miles . ' miles, but open to video training';
         }
         $profile = isset( $d['profile_url'] ) ? (string) $d['profile_url'] : '';
 
@@ -235,12 +273,17 @@ class DH_OR_Messages {
         $lead  = $first
             ? 'A dog owner ' . $where . ' just asked for training help, and it sounds like the kind of training you do. Here\'s what they wrote:'
             : 'Another dog owner ' . $where . ' asked for training help on Goody Doggy, and it sounds like the kind of training you do. Here\'s what they wrote:';
+        $lead_strong = '';
+        if ( $remote ) {
+            $lead_strong = 'This is a remote video training opportunity.';
+            $lead        = 'The dog owner is ' . $in_city . ', but is open to live video sessions. Here\'s what they wrote:';
+        }
         $free  = $first
             ? array( 'Feel free to reply to the dog owner directly. There\'s no fee, commission, or strings attached.', 'We\'re testing this new match-making feature on Goody Doggy, and you\'re one of the first trainers to receive a dog owner request for training like this. You don\'t need to get back to me.' )
             : array( 'Feel free to reply to the dog owner directly. There\'s no fee, commission, or strings attached. You don\'t need to get back to me.' );
 
         // The Featured Placement offer. It names the dog owner's city, never the dog owner, since a trainer sees the dog owner's first name only after opening the request.
-        $city_name  = trim( (string) preg_replace( '/,[^,]*$/', '', (string) $d['city'] ) );
+        $city_name  = $remote ? '' : trim( (string) preg_replace( '/,[^,]*$/', '', (string) $d['city'] ) );
         $offer      = empty( $d['featured'] );
         $offer_head = 'Get seen first by dog owners ' . ( '' !== $city_name ? 'near ' . $city_name : 'near you' );
         $offer_body = 'Featured Placement puts you at the top of ' . ( '' !== $city_name ? 'the ' . $city_name . ' dog trainers page' : 'your city\'s dog trainers page' ) . ', adds a Featured Trainer badge, and removes ads on your profile. $19 a month, with a 14-day satisfaction guarantee.';
@@ -253,7 +296,7 @@ class DH_OR_Messages {
         if ( $first ) {
             $text .= $intro . ( $profile ? ' See your listing: ' . $profile : '' ) . "\n\n";
         }
-        $text .= $lead . "\n\n\"" . $d['text'] . "\"\n\n";
+        $text .= ( '' !== $lead_strong ? $lead_strong . ' ' : '' ) . $lead . "\n\n\"" . $d['text'] . "\"\n\n";
         if ( $help ) {
             $text .= 'Help with: ' . $help . "\n";
         }
@@ -284,7 +327,7 @@ class DH_OR_Messages {
         if ( $first ) {
             $body .= $p . self::h( $intro ) . ( $profile ? ' <a href="' . self::h( $profile ) . '" style="color:#0572bd;font-weight:bold;">See your listing</a>' : '' ) . '</p>';
         }
-        $body .= $p . self::h( $lead ) . '</p>';
+        $body .= $p . ( '' !== $lead_strong ? '<strong>' . self::h( $lead_strong ) . '</strong> ' : '' ) . self::h( $lead ) . '</p>';
         $body .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ebf7fe;border-radius:12px;border-left:5px solid #ffd64f;"><tr><td style="padding:16px 18px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1b2b3a;">'
             . '<p style="margin:0 0 12px 0;font-style:italic;">' . nl2br( self::h( $d['text'] ) ) . '</p>'
             . '<p style="margin:0;font-size:15px;">';
@@ -316,7 +359,7 @@ class DH_OR_Messages {
 
         $footer = self::trainer_footer_html( $d['optout_url'], $d['postal'] );
 
-        return array( 'subject' => $subject, 'text' => $text, 'html' => self::wrap( $first ? 'A dog owner needs a trainer' : 'Another dog owner needs a trainer', $body, $footer ) );
+        return array( 'subject' => $subject, 'text' => $text, 'html' => self::wrap( $remote ? 'A remote video training lead' : ( $first ? 'A dog owner needs a trainer' : 'Another dog owner needs a trainer' ), $body, $footer ) );
     }
 
     /**

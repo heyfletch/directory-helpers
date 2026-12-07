@@ -90,12 +90,25 @@ class DH_OR_Pages {
         $fmt    = DH_OR_Messages::format_label( $request->format );
         $flags  = $request->flags ? explode( ',', $request->flags ) : array();
 
+        $remote = ! empty( $route->by_video );
+        $miles  = (int) round( (float) $route->distance );
+        $place  = $city ? $city : 'ZIP ' . $request->zip;
+        $banner = ( $remote ? 'Remote video lead: ' : 'Local lead: ' ) . $place . ', ' . ( $miles <= 1 ? 'about 1 mile' : $miles . ' miles' ) . ' away';
+
         $body  = $notice;
-        $body .= '<p>A dog owner ' . esc_html( $where ) . ' asked for dog training help.</p>';
+        $body .= '<p class="lead-type' . ( $remote ? ' remote' : '' ) . '">' . esc_html( $banner ) . '</p>';
+        if ( $remote ) {
+            $body .= '<p><strong>This is a remote video training opportunity.</strong> The dog owner is in ' . esc_html( $place ) . ', but is open to live video sessions.</p>';
+        } else {
+            $body .= '<p>A dog owner ' . esc_html( $where ) . ' asked for dog training help.</p>';
+        }
         $body .= '<blockquote>' . nl2br( esc_html( $request->problem_text ) ) . '</blockquote>';
         $body .= '<ul class="facts">';
         if ( $specs ) {
             $body .= '<li><strong>Help with:</strong> ' . esc_html( $specs ) . '</li>';
+        }
+        if ( '' !== (string) $request->dog_name ) {
+            $body .= '<li><strong>Dog\'s name:</strong> ' . esc_html( $request->dog_name ) . '</li>';
         }
         $body .= '<li><strong>Dog age:</strong> ' . esc_html( $age ) . '</li><li><strong>Training they want:</strong> ' . esc_html( $fmt ) . '</li></ul>';
         if ( in_array( 'aggression', $flags, true ) ) {
@@ -108,6 +121,20 @@ class DH_OR_Pages {
         $body .= '<h2>Reach the dog owner</h2><p>The dog owner requested help and is expecting outreach from up to 3 relevant trainers listed on Goody Doggy.</p><div class="contact"><p><strong>' . esc_html( $request->owner_first_name ) . '</strong></p>'
             . '<p>Email: <a href="mailto:' . esc_attr( $request->owner_email ) . '">' . esc_html( $request->owner_email ) . '</a></p>'
             . ( $request->owner_phone ? '<p>Phone: ' . esc_html( $request->owner_phone ) . '</p>' : '' ) . '</div>';
+
+        $script = DH_OR_Messages::trainer_reply_script( array(
+            'owner_first_name' => (string) $request->owner_first_name,
+            'dog_name'         => (string) $request->dog_name,
+            'specialties'      => $request->specialties ? explode( ',', $request->specialties ) : array(),
+            'remote'           => $remote,
+            'trainer_name'     => DH_OR_Candidates::trainer_name( $route->profile_id ),
+        ) );
+        $mailto = 'mailto:' . rawurlencode( $request->owner_email ) . '?subject=' . rawurlencode( $script['subject'] ) . '&body=' . rawurlencode( $script['text'] );
+        $body  .= '<h2>A reply you can send</h2><p>Edit it any way you like, then send it from your own email.</p>'
+            . '<div class="script" id="dh-or-script">' . nl2br( esc_html( $script['text'] ) ) . '</div>'
+            . '<div class="actions script-actions"><a class="btn" href="' . esc_attr( $mailto ) . '">Open in my email</a>'
+            . '<button type="button" class="alt" id="dh-or-copy" data-text="' . esc_attr( $script['text'] ) . '">Copy message</button></div>'
+            . '<script>(function(){var b=document.getElementById("dh-or-copy");if(!b)return;b.addEventListener("click",function(){var t=b.getAttribute("data-text");var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy message";},2000);};if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){b.textContent="Select the message to copy it";});}else{b.textContent="Select the message to copy it";}});})();</script>';
 
         $body .= '<h2>After you reply</h2><form method="post" class="actions">';
         foreach ( DH_OR_Flow::OUTCOMES as $value => $label ) {
@@ -214,6 +241,9 @@ class DH_OR_Pages {
             . '.facts{padding-left:20px}.contact{background:#ebf7fe;border-radius:10px;padding:16px}.contact p:first-child{margin-top:0}.contact p:last-child{margin-bottom:0}'
             . 'button{font:inherit;font-weight:700;background:#0572bd;color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}'
             . 'button.alt{background:#fff;color:#0572bd;border:2px solid #0572bd}button.on{border:2px solid #0572bd}.actions{display:flex;flex-wrap:wrap;gap:10px}.small{font-size:14px;color:#5a6a7b}.actions+.small{margin-top:32px}p+.actions{margin-top:16px}.ok{color:#0b7545;font-weight:700}'
+            . '.lead-type{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:999px;background:#ebf7fe;color:#034c7c;font-weight:700}.lead-type.remote{background:#034c7c;color:#fff}'
+            . '.script{background:#fbfdff;border:2px solid #2e9e5b;border-radius:10px;padding:16px;margin:12px 0 16px}'
+            . 'a.btn{display:inline-block;font-weight:700;background:#0572bd;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px}'
             . '</style></head><body><div class="top"><a href="' . $home . '"><img src="' . esc_url( DH_OR_Messages::logo_url() ) . '" width="120" height="49" alt="Goody Doggy"></a></div><main><div class="card"><h1>' . esc_html( $title ) . '</h1>' . $body . '</div></main></body></html>';
     }
 }

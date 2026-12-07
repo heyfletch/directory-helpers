@@ -267,10 +267,13 @@
   color: var(--rb-blue);
 }
 
-/* Dog age and Open to video share a row under the training kind buttons */
-.dh-rb .dh-rb-f--dog_age,
-.dh-rb .dh-rb-f--video {
+/* Dog name and Dog age share a row; Open to video sits on its own row below */
+.dh-rb .dh-rb-f--dog_name,
+.dh-rb .dh-rb-f--dog_age {
   grid-column: span 3;
+}
+.dh-rb .dh-rb-f--video {
+  grid-column: 1 / -1;
 }
 .dh-rb .dh-rb-f--video {
   align-self: end;
@@ -388,11 +391,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dh-rb .ff-el-group,
-  .dh-rb .dh-rb-f--dog_age,
-  .dh-rb .dh-rb-f--video {
+  .dh-rb .dh-rb-f--dog_name,
+  .dh-rb .dh-rb-f--dog_age {
     grid-column: span 1;
   }
   .dh-rb .dh-rb-f--wide,
+  .dh-rb .dh-rb-f--video,
   .dh-rb .ff-el-group.ff_submit_btn_wrapper,
   .dh-rb .ff-el-group:has(.cf-turnstile),
   .dh-rb .ff-el-group:has(.ff-el-tc) {

@@ -176,6 +176,8 @@ function dh_or_form_definition() {
         'uniqElKey'      => 'el_dhor_format',
     );
 
+    $fields[] = $text_field( 22, 'dog_name', "Your dog's name (optional)", 'dog_name', 'text', $optional, array(), array( 'autocomplete' => 'off', 'maxlength' => 30 ) );
+
     $fields[] = $select( 3, 'dog_age', "Your dog's age", array(
         'puppy'      => 'Puppy (under 1 year)',
         'adolescent' => 'Adolescent (1 to 2 years)',

@@ -182,7 +182,7 @@ class DH_OR_Candidates {
         $box_lat = 25 / 69.0;
         $box_lng = 25 / max( 1.0, 69.172 * cos( deg2rad( $lat ) ) );
         $rows = $wpdb->get_results( $wpdb->prepare(
-            "SELECT t.name, la.meta_value AS lat, lo.meta_value AS lng
+            "SELECT t.name, t.slug, la.meta_value AS lat, lo.meta_value AS lng
              FROM {$wpdb->terms} t
              INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = 'area'
              INNER JOIN {$wpdb->termmeta} la ON la.term_id = t.term_id AND la.meta_key = 'latitude'
@@ -201,6 +201,9 @@ class DH_OR_Candidates {
             if ( $d <= 25 && ( null === $best_d || $d < $best_d ) ) {
                 $best_d = $d;
                 $best   = html_entity_decode( $r->name, ENT_QUOTES, 'UTF-8' );
+                if ( ! preg_match( '/(,|\s-)\s*[A-Z]{2}$/', $best ) && preg_match( '/-([a-z]{2})$/', (string) $r->slug, $m ) ) {
+                    $best .= ', ' . strtoupper( $m[1] );
+                }
             }
         }
         // The site names duplicate towns "Freeport - IL"; write it the way people do.

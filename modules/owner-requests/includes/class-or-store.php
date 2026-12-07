@@ -17,6 +17,7 @@ class DH_OR_Store {
         'owner_first_name' => '',
         'owner_email'      => '',
         'owner_phone'      => '',
+        'dog_name'         => '',
         'problem_text'     => '',
         'ip_hash'          => '',
         'consent_text'     => '',

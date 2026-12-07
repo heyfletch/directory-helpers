@@ -107,6 +107,7 @@ class DH_OR_Gates {
             'problem_len_raw'   => mb_strlen( trim( wp_strip_all_tags( (string) $g( 'problem' ) ) ) ),
             'chips'             => $chips,
             'dog_age'           => $age,
+            'dog_name'          => mb_substr( DH_OR_Text::clean_name( $g( 'dog_name' ) ), 0, 30 ),
             'format'            => $format,
             'video_ok'          => $video_ok,
             'source_post_id'    => $post_id,
