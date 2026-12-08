@@ -47,13 +47,16 @@ class DH_UGC_Update_Requests {
      * Form field name => ACF field name map for prefilling.
      */
     const PREFILL_MAP = array(
-        'phone'         => 'phone',
-        'website'       => 'url',
-        'booking_url'   => 'booking_url',
-        'hours'         => 'hours',
-        'facebook_url'  => 'facebook_url',
-        'instagram_url' => 'instagram_url',
-        'service_types' => 'service_types',
+        'phone'          => 'phone',
+        'website'        => 'url',
+        'booking_url'    => 'booking_url',
+        'hours'          => 'hours',
+        'facebook_url'   => 'facebook_url',
+        'instagram_url'  => 'instagram_url',
+        'service_types'  => 'service_types',
+        'methods'        => 'methods',
+        'equipment'      => 'equipment',
+        'ugc_philosophy' => 'ugc_philosophy',
     );
 
     public function __construct() {
