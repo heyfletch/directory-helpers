@@ -43,8 +43,8 @@ class DH_OR_Settings {
             'owner_email_week'   => 3,
             'ip_day'             => 3,
             'retention_months'   => 24,
-            // Plan values: "start at 15 miles, widen to 25, then 50" and "at least three".
-            'radii'              => array( 15, 25 ),
+            // Joe, Dec 8: start at 10 miles, widen to 20; "at least three".
+            'radii'              => array( 10, 20 ),
             'min_trainers'       => 3,
             // Not approved by Joe: 0 means no per-ZIP cap.
             'zip_day'            => 0,

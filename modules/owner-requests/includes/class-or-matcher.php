@@ -11,7 +11,7 @@
  *    listings (the loader); this class also skips suppressed trainers, trainers
  *    whose lane is off, and trainers at the weekly cap.
  *  - Distance from the owner's ZIP: the first radius, widened to the next only
- *    when nobody fits inside it (Joe, Oct 23: 15 miles, 25 if empty).
+ *    when nobody fits inside it (Joe, Dec 8: 10 miles, 20 if empty).
  *  - Fit: specialty overlap, dog age, format. Aggression, bite or medical
  *    requests go only to trainers holding a behavior credential.
  *  - Order: nearest first, then public rank score (rating and reviews).
@@ -81,7 +81,7 @@ class DH_OR_Matcher {
         $lanes      = isset( $opts['lanes'] ) ? (array) $opts['lanes'] : array( 'A' );
         $min        = isset( $opts['min'] ) ? (int) $opts['min'] : 3;
         $max        = isset( $opts['max'] ) ? (int) $opts['max'] : 5;
-        $radii      = isset( $opts['radii'] ) ? array_values( (array) $opts['radii'] ) : array( 15, 25 );
+        $radii      = isset( $opts['radii'] ) ? array_values( (array) $opts['radii'] ) : array( 10, 20 );
         $cap        = isset( $opts['weekly_cap'] ) ? (int) $opts['weekly_cap'] : 3;
         $recent     = isset( $opts['recent'] ) ? (array) $opts['recent'] : array();
         $suppressed = isset( $opts['suppressed'] ) ? array_flip( array_map( 'intval', (array) $opts['suppressed'] ) ) : array();
