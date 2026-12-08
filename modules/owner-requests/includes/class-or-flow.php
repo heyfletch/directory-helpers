@@ -154,6 +154,7 @@ class DH_OR_Flow {
             'min'            => (int) DH_OR_Settings::get( 'min_trainers' ),
             'max'            => (int) DH_OR_Settings::get( 'max_trainers' ),
             'radii'          => $radii,
+            'own_reach'      => true,
             'weekly_cap'     => (int) DH_OR_Settings::get( 'trainer_weekly_cap' ),
             'recent'         => DH_OR_Store::recent_route_counts( $ids ),
             'suppressed'     => DH_OR_Store::suppressed_ids( $ids ),

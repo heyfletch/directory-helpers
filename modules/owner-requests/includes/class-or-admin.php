@@ -106,6 +106,25 @@ class DH_OR_Admin {
         echo '<tr><th>All cities</th><th>' . (int) $t['week'] . '</th><th>' . (int) $t['month'] . '</th><th>' . (int) $t['all'] . '</th></tr></tbody></table>';
         echo '<p>Hired a Goody Doggy trainer: ' . (int) $t['hired'] . ' of ' . (int) $t['answered'] . ' dog owners who answered "Did you hire?".</p>';
 
+        // Distance from the dog owner to each trainer emailed (real requests, not the viewed trainer or video leads).
+        $rr    = DH_OR_Schema::table( 'request_routes' );
+        $since = gmdate( 'Y-m-d H:i:s', strtotime( DH_OR_Store::now() ) - 30 * DAY_IN_SECONDS );
+        $bands = $wpdb->get_results( $wpdb->prepare(
+            "SELECT CASE WHEN r.distance <= 5 THEN 'Up to 5 miles' WHEN r.distance <= 10 THEN '5 to 10 miles' WHEN r.distance <= 20 THEN '10 to 20 miles' WHEN r.distance <= 30 THEN '20 to 30 miles' ELSE 'Over 30 miles' END band,
+                    MIN(r.distance) lo, SUM(q.created_at >= %s) month, COUNT(*) total
+             FROM {$rr} r INNER JOIN {$rt} q ON q.id = r.request_id
+             WHERE q.is_test = 0 AND r.is_viewed = 0 AND r.by_video = 0
+             GROUP BY band ORDER BY lo",
+            $since
+        ) );
+        echo '<h2 id="distance">Distance to trainers emailed</h2><p>Miles from the dog owner\'s ZIP to each nearby trainer a request went to. Leaves out the trainer whose page the owner was on and video-call trainers.</p>';
+        echo '<table class="widefat striped" style="max-width:640px"><thead><tr><th>Distance</th><th>Last 30 days</th><th>Since the start</th></tr></thead><tbody>';
+        foreach ( $bands as $b ) {
+            echo '<tr><td>' . esc_html( $b->band ) . '</td><td>' . (int) $b->month . '</td><td>' . (int) $b->total . '</td></tr>';
+        }
+        echo $bands ? '' : '<tr><td colspan="3">None yet.</td></tr>';
+        echo '</tbody></table>';
+
         // List.
         $rows = $wpdb->get_results( "SELECT id, created_at, status, tier, source_type, zip, matched_count, notified_count, thin_market, other_lane_count, is_test FROM {$rt} ORDER BY id DESC LIMIT 50" );
         echo '<h2>Latest requests</h2><table class="widefat striped"><thead><tr><th>ID</th><th>When</th><th>Status</th><th>Tier</th><th>Source</th><th>ZIP</th><th>Matched</th><th>Notified</th><th>Thin</th><th>Other lanes would add</th><th>Test</th></tr></thead><tbody>';

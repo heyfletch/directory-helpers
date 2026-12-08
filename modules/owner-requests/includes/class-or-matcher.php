@@ -10,8 +10,10 @@
  *  - Candidates already exclude unpublished, closed, restricted and store
  *    listings (the loader); this class also skips suppressed trainers, trainers
  *    whose lane is off, and trainers at the weekly cap.
- *  - Distance from the owner's ZIP: the first radius, widened to the next only
- *    when nobody fits inside it (Joe, Dec 8: 10 miles, 20 if empty).
+ *  - Distance from the owner's ZIP: with own_reach (Joe, Dec 8), each trainer's
+ *    own service radius, never under the smallest radius or over the largest
+ *    (10 and 30 miles); without it, the first radius, widened to the next only
+ *    when nobody fits inside it.
  *  - Fit: specialty overlap, dog age, format. Aggression, bite or medical
  *    requests go only to trainers holding a behavior credential.
  *  - Order: nearest first, then public rank score (rating and reviews).
@@ -163,6 +165,18 @@ class DH_OR_Matcher {
 
         $video_anywhere = ( 'video' === $format );
 
+        // Own reach: each trainer's service radius, kept between the smallest and largest radius.
+        $own_reach = ! empty( $opts['own_reach'] );
+        $floor     = (float) min( $radii );
+        $ceiling   = (float) max( $radii );
+        $reach     = function ( array $c ) use ( $floor, $ceiling ) {
+            $r = isset( $c['service_radius'] ) ? (float) $c['service_radius'] : 0.0;
+            return min( $ceiling, max( $floor, $r ) );
+        };
+        if ( $own_reach ) {
+            $radii = array( $ceiling );
+        }
+
         $pool        = array();
         $radius_used = end( $radii );
         foreach ( $radii as $r ) {
@@ -171,13 +185,17 @@ class DH_OR_Matcher {
                 if ( $id === $viewed_id ) {
                     continue;
                 }
-                $in_range = $c['distance'] <= $r;
+                $limit    = $own_reach ? $reach( $c ) : $r;
+                $in_range = $c['distance'] <= $limit;
                 if ( ! $in_range && ! ( $video_anywhere && in_array( 'video', (array) $c['services'], true ) ) ) {
                     continue;
                 }
                 $notes = $fits( $c );
                 if ( null === $notes ) {
                     continue;
+                }
+                if ( $own_reach && $in_range ) {
+                    $notes[] = 'serves ' . round( $limit ) . ' mi';
                 }
                 $c['fit_notes'] = $notes;
                 $c['by_video']  = ! $in_range;
@@ -244,7 +262,7 @@ class DH_OR_Matcher {
                 }
                 if ( null === $best || $c['score'] > $best['score'] ) {
                     $c['fit_notes'] = array_merge( $notes, array( 'Featured, reserved spot' ) );
-                    $c['by_video']  = $c['distance'] > $radius_used;
+                    $c['by_video']  = $c['distance'] > ( $own_reach ? $reach( $c ) : $radius_used );
                     $best           = $c;
                 }
             }

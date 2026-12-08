@@ -342,7 +342,7 @@ class DH_OR_CLI {
             'format' => $format, 'video_ok' => $video, 'flags' => $screen['flags'], 'viewed_id' => $viewed,
         ), array(
             'lanes' => $lanes, 'min' => (int) DH_OR_Settings::get( 'min_trainers' ), 'max' => (int) DH_OR_Settings::get( 'max_trainers' ),
-            'radii' => $radii, 'weekly_cap' => (int) DH_OR_Settings::get( 'trainer_weekly_cap' ),
+            'radii' => $radii, 'own_reach' => true, 'weekly_cap' => (int) DH_OR_Settings::get( 'trainer_weekly_cap' ),
             'recent' => DH_OR_Store::recent_route_counts( $ids ), 'suppressed' => DH_OR_Store::suppressed_ids( $ids ),
             'behavior_certs' => DH_OR_Candidates::behavior_certs(),
         ) );

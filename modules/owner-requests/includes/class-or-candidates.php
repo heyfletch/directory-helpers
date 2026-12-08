@@ -139,6 +139,7 @@ class DH_OR_Candidates {
                 'specialties' => self::meta_list( $id, 'program_specialties' ),
                 'ages'        => self::meta_list( $id, 'dog_age' ),
                 'services'    => self::meta_list( $id, 'service_types' ),
+                'service_radius' => (float) get_post_meta( $id, '_dh_service_radius', true ),
                 'certs'       => self::meta_list( $id, 'certifications' ),
                 'lane'        => $lane,
                 'featured'    => $featured,

@@ -158,6 +158,22 @@ check( 'nobody within 25 miles: nobody is sent', ids( $r ), array() );
 $r = DH_OR_Matcher::match( array( trainer( 6, 0.29, 0.0 ), trainer( 7, 0.6, 0.0 ) ), req(), opts( array( 'radii' => array( 15, 25 ) ) ) );
 check( 'nobody within 15 miles: widens to 25 only', ids( $r ), array( 6 ) );
 
+// Own reach (Joe, Dec 8): each trainer's own service radius, never under 10 or over 30 miles; nearest first.
+$own = opts( array( 'radii' => array( 10, 30 ), 'own_reach' => true ) );
+$reach_pool = array(
+    trainer( 11, 0.174, 0.0 ),                                         // about 12 miles, no radius: 10-mile floor
+    trainer( 12, 0.174, 0.001, array( 'service_radius' => 2 ) ),       // about 12 miles, names only its own town: floor
+    trainer( 13, 0.29, 0.0, array( 'service_radius' => 25 ) ),         // about 20 miles, serves 25
+    trainer( 14, 0.42, 0.0, array( 'service_radius' => 100 ) ),        // about 29 miles, claims 100: capped at 30
+    trainer( 15, 0.464, 0.0, array( 'service_radius' => 100 ) ),       // about 32 miles: past the 30-mile cap
+    trainer( 16, 0.1, 0.0, array( 'service_radius' => 8 ) ),           // about 7 miles
+);
+$r = DH_OR_Matcher::match( $reach_pool, req(), $own );
+check( 'own reach: inside each trainer\'s own radius only, nearest first', ids( $r ), array( 16, 13, 14 ) );
+check( 'own reach: fit note shows the radius used', strpos( $r['routes'][1]['fit_notes'], 'serves 25 mi' ) !== false, true );
+$r = DH_OR_Matcher::match( $reach_pool, req(), opts( array( 'radii' => array( 10, 30 ) ) ) );
+check( 'without own reach: old widening still works', ids( $r ), array( 16 ) );
+
 // 1. Dense city: 12 trainers within about 5 miles.
 $dense = array();
 for ( $i = 1; $i <= 12; $i++ ) {
