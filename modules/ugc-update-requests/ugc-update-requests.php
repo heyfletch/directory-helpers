@@ -218,7 +218,8 @@ class DH_UGC_Update_Requests {
             if ( ! $name || ! isset( self::PREFILL_MAP[ $name ] ) ) {
                 continue;
             }
-            $value = get_field( self::PREFILL_MAP[ $name ], $post_id );
+            // Raw value: a formatted textarea would prefill with <p> tags.
+            $value = get_field( self::PREFILL_MAP[ $name ], $post_id, false );
             if ( 'input_checkbox' === $field['element'] ) {
                 // ACF checkbox may return values or {value,label} pairs depending on return format.
                 $keys = array();
