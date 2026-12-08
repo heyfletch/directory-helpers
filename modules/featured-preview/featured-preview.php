@@ -691,6 +691,21 @@ body.brx-body{padding-bottom:var(--dh-fp-h,176px)!important}
 		if(window.ResizeObserver){new ResizeObserver(pad).observe(bar);}else{window.addEventListener('resize',pad);}
 		var cur=bar.querySelector('.dh-fp-link.is-current');
 		if(cur&&cur.scrollIntoView){var nav=cur.parentNode;nav.scrollLeft=Math.max(0,cur.offsetLeft-nav.offsetLeft-16);}
+		// The site's own links to the four preview pages (logo, breadcrumb, the trainer's card) keep the preview.
+		var keep=<?php echo wp_json_encode( array_values( array_map( $with, array_filter( array( $urls['town'], $urls['home'], $urls['state'], $urls['profile'] ) ) ) ) ); ?>,map={};
+		function key(u){var p=u.pathname.replace(/\/+$/,'');return u.host+(p||'/');}
+		keep.forEach(function(s){try{map[key(new URL(s))]=s;}catch(e){}});
+		function relink(){
+			var as=document.querySelectorAll('a[href]');
+			for(var i=0;i<as.length;i++){
+				var a=as[i];if(bar.contains(a))continue;
+				try{var u=new URL(a.getAttribute('href'),location.href);}catch(e){continue;}
+				if(u.searchParams.has('fp'))continue;
+				var to=map[key(u)];if(!to)continue;
+				var n=new URL(to);n.hash=u.hash;a.setAttribute('href',n.toString());
+			}
+		}
+		relink();document.addEventListener('DOMContentLoaded',relink);window.addEventListener('load',relink);
 		<?php if ( in_array( self::$context, array( 'town', 'home', 'state' ), true ) ) : ?>
 		window.addEventListener('load',function(){
 			var band=document.querySelector('<?php echo esc_js( self::SHOT_SELECTOR ); ?>');if(!band)return;
