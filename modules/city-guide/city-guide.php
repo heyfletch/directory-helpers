@@ -141,7 +141,7 @@ class DH_City_Guide {
             return $settings;
         }
         $settings['text'] = sprintf(
-            '<p>%d dog trainers in %s, ranked by Google rating and number of reviews. Compare %s, what each trainer offers, and the prices they post.</p>',
+            '<p>%d dog trainers in %s, ranked by ratings and number of reviews. Compare %s, what each trainer offers, and the prices they post.</p>',
             count($trainers),
             esc_html($post->post_title),
             esc_html(self::reviews($votes))
