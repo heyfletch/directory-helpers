@@ -961,7 +961,7 @@ class Directory_Helpers {
             ),
             'search-test' => array(
                 'name' => __('Search Test', 'directory-helpers'),
-                'description' => __('What stays from the ended Search Plan title test: the "Dog Trainers in [City], [ST]" heading and no "(Updated for YYYY)" on every city page, and a "Comparing trainers?" profile-to-city line tracked as profile_to_city on every profile but Featured Placement ones. The saved salt still marks the former test profiles. WP-CLI: wp directory-helpers search-test end|status|export|purge-next.', 'directory-helpers'),
+                'description' => __('What stays from the ended Search Plan title test: the "Dog Trainers in [City], [ST]" heading and no "(Updated for YYYY)" on every city page, and a "Comparing trainers?" profile-to-city line tracked as profile_to_city on every profile but Featured Placement ones. WP-CLI: wp directory-helpers search-test status|export|purge-next.', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/search-test/search-test.php',
                 'class' => 'DH_Search_Test'
             ),

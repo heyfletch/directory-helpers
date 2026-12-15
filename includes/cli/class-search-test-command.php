@@ -2,11 +2,10 @@
 /**
  * WP-CLI command: search-test
  *
- * The Search Plan title test ended 2026-12-15 (modules/search-test). These commands end it, report
- * its groups, and refresh the pages that changed.
+ * The Search Plan title test ended 2026-12-15 (modules/search-test). These commands report its
+ * groups and refresh the pages that changed.
  *
  * Usage:
- *   wp directory-helpers search-test end                     (mark the test ended, queue every changed page)
  *   wp directory-helpers search-test status
  *   wp directory-helpers search-test export --file=<path>    (every city and profile with its group, for reporting)
  *   wp directory-helpers search-test purge-next --limit=100  (purge and warm the next queued pages, never site-wide)
@@ -17,25 +16,6 @@ if ( ! defined( 'WP_CLI' ) ) {
 }
 
 class DH_Search_Test_Command extends WP_CLI_Command {
-
-    /**
-     * End the test and queue every city page and every former test profile for refreshing.
-     *
-     * @when after_wp_load
-     */
-    public function end( $args, $assoc_args ) {
-        $opt = get_option( DH_Search_Test::OPTION, array() );
-        if ( empty( $opt['status'] ) || $opt['status'] !== 'on' ) {
-            WP_CLI::error( 'The test is not running.' );
-        }
-        $ids            = $this->build_queue();
-        $opt['status']  = 'ended';
-        $opt['stopped'] = wp_date( 'Y-m-d' );
-        update_option( DH_Search_Test::OPTION, $opt, true );
-        update_option( DH_Search_Test::CLEANUP_OPTION, '1', true );
-        update_option( DH_Search_Test::QUEUE_OPTION, array( 'mode' => 'end', 'ids' => $ids, 'pos' => 0, 'built' => wp_date( 'c' ) ), false );
-        WP_CLI::success( sprintf( 'Test ended. %d pages queued.', count( $ids ) ) );
-    }
 
     /**
      * Show the test state, group sizes and purge progress.
@@ -130,18 +110,6 @@ class DH_Search_Test_Command extends WP_CLI_Command {
         $queue['pos'] = (int) $queue['pos'] + count( $ids );
         update_option( DH_Search_Test::QUEUE_OPTION, $queue, false );
         WP_CLI::line( sprintf( 'Purged %d pages, %d of %d done.', count( $ids ), $queue['pos'], count( $queue['ids'] ) ) );
-    }
-
-    /**
-     * Every city page, then every former test profile.
-     *
-     * @return int[]
-     */
-    private function build_queue() {
-        $profiles = array_filter( $this->published( 'profile' ), function ( $id ) {
-            return DH_Search_Test::was_test_profile( get_post( $id ) );
-        } );
-        return array_map( 'intval', array_merge( $this->published( 'city-listing' ), array_values( $profiles ) ) );
     }
 
     /**

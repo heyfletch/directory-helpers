@@ -7,8 +7,6 @@
  * stays, per the city page plan (https://claude.ai/artifact/8H2nzexSuybLhg7dh37zCA):
  * - every city page gets the heading "Dog Trainers in [City], [ST]"
  * - every city page drops "(Updated for YYYY)" from its headings at display time (dh_cost_year_cleanup)
- * - non-Featured profiles of the former test cities get the "[Name] Reviews & Ratings - [City], [ST]"
- *   title (DH_SEO_Listing_Titles), so the salt option must stay
  * - every non-Featured profile gets a "Comparing trainers?" line after the profile's own sections,
  *   linking to its city page
  *
@@ -80,16 +78,6 @@ class DH_Search_Test {
      */
     public static function is_featured($post_id) {
         return (int) get_post_meta($post_id, 'featured', true) > 0;
-    }
-
-    /**
-     * Whether a profile was in the test: non-Featured, with its primary area in a test city.
-     *
-     * @param WP_Post $post
-     * @return bool
-     */
-    public static function was_test_profile($post) {
-        return $post->post_type === 'profile' && !self::is_featured($post->ID) && self::group_for_area(self::area_slug($post)) === 'test';
     }
 
     /**

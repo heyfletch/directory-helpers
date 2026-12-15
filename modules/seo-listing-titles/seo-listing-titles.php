@@ -10,7 +10,7 @@
  * Cities with fewer than 2 published profiles fall back to a no-count pattern
  * so titles never read "1 Dog Trainers".
  * City titles carry no year, since nothing on the page changes on January 1.
- * Profiles from the ended title test (modules/search-test) get "[Name] Reviews & Ratings - [City], [ST]".
+ * Every profile title is "[Name] Reviews & Ratings - [City], [ST]": "Dog Trainer in [City]" stays on city pages.
  *
  * @package Directory_Helpers
  */
@@ -62,9 +62,9 @@ class DH_SEO_Listing_Titles {
             'dh_profile_seo_title',
             array(
                 'name'        => __('Profile SEO Title', 'directory-helpers'),
-                'description' => __('Review-led profile title, e.g. "Marquis Dog Training Reviews & Ratings - Dog Trainer in Kansas City, MO".', 'directory-helpers'),
+                'description' => __('Review-led profile title, e.g. "Marquis Dog Training Reviews & Ratings - Kansas City, MO".', 'directory-helpers'),
                 'variable'    => 'dh_profile_seo_title',
-                'example'     => 'Marquis Dog Training Reviews & Ratings - Dog Trainer in Kansas City, MO',
+                'example'     => 'Marquis Dog Training Reviews & Ratings - Kansas City, MO',
             ),
             array($this, 'get_profile_seo_title')
         );
@@ -168,12 +168,9 @@ class DH_SEO_Listing_Titles {
             return '';
         }
         list($post, $niche, $location) = $ctx;
-        if ($location && class_exists('DH_Search_Test') && DH_Search_Test::was_test_profile($post)) {
-            return sprintf('%s Reviews & Ratings - %s', $post->post_title, $location);
-        }
-        $title = sprintf('%s Reviews & Ratings - %s', $post->post_title, $niche);
+        $title = $post->post_title . ' Reviews & Ratings';
         if ($location) {
-            $title .= ' in ' . $location;
+            $title .= ' - ' . $location;
         }
         return $title;
     }
