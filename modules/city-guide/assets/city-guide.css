@@ -33,6 +33,7 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .gd2-guide .dh-cg .dh-cg__beside>div:first-child>:last-child{margin-bottom:0}
 .brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside) p:has(+ul){break-after:avoid}
 .brx-body .gd2-guide .dh-cg__cost table{display:table}
+.brx-body .gd2-guide .dh-cg .dh-cg__cost :is(.dh-city-prices,.dh-city-prices>ul){margin-bottom:0}
 .brx-body .gd2-guide .dh-cg figure{margin:0!important;max-width:none!important}
 .brx-body .gd2-guide .dh-cg .dh-cg__photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--gd-radius-tag);box-shadow:none}
 .brx-body .gd2-guide .dh-cg .dh-cg__ad p{margin:var(--gd-space-2) 0 0;text-align:center;font-size:var(--gd-text-xs);color:var(--gd-slate);font-weight:400}
@@ -69,7 +70,6 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__cost .dh-city-prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18rem);column-gap:var(--gd-space-10);align-items:start;margin:0}
 .brx-body .dh-cg__cost .dh-city-prices>*{grid-column:1}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices>p{grid-column:1/-1}
-.brx-body .gd2-guide .dh-cg .dh-cg__cost :is(.dh-city-prices,.dh-city-prices>ul){margin-bottom:0}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices p.dh-city-prices__lead{grid-column:2;grid-row:1;margin:.65em 0 0;font-size:var(--gd-text-base)}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices ul.dh-city-prices__examples{grid-column:2;grid-row:1;margin-top:3rem;padding:0;list-style:none;font-size:var(--gd-text-sm)}
 }
