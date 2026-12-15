@@ -2,8 +2,8 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg{container-type:inline-size;display:grid;gap:var(--gd-space-12)}
 .brx-body .gd2-guide .dh-cg h2{margin:0 0 var(--gd-space-4)}
 .brx-body .gd2-guide .dh-cg h3{margin:0}
-.brx-body .dh-cg section{scroll-margin-top:calc(var(--gd-header-h) + 1.25rem);min-width:0}
-.brx-body .dh-cg section+section{padding-top:var(--gd-space-12);border-top:2px dashed var(--gd-sky-dark)}
+.brx-body .dh-cg__sec{scroll-margin-top:calc(var(--gd-header-h) + 1.25rem);min-width:0}
+.brx-body .dh-cg__sec+.dh-cg__sec{padding-top:var(--gd-space-12);border-top:2px dashed var(--gd-sky-dark)}
 
 .brx-body .gd2-guide .dh-cg .dh-cg__table{display:table;width:100%;margin:var(--gd-space-6) 0 0;border-collapse:collapse;border-radius:0;box-shadow:none;overflow:visible;font-size:var(--gd-text-sm)}
 .brx-body .gd2-guide .dh-cg .dh-cg__table :is(th,td){background:none;border-bottom:1.5px dashed var(--gd-sky-dark);padding:.8rem .5rem;text-align:center;vertical-align:middle;white-space:nowrap;font-weight:400;color:var(--gd-ink)}
@@ -26,12 +26,17 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__tile li span{display:block;color:var(--gd-slate);font-weight:400}
 .brx-body .gd2-guide .dh-cg .dh-cg__note{margin-top:var(--gd-space-4);font-size:var(--gd-text-sm);color:var(--gd-slate);font-weight:400}
 
-.brx-body .dh-cg__cols{columns:2;column-gap:var(--gd-space-10)}
-.brx-body .gd2-guide .dh-cg .dh-cg__cols p{margin:0 0 var(--gd-space-4);break-inside:avoid}
-.brx-body .gd2-guide .dh-cg .dh-cg__cols ul{margin:0 0 var(--gd-space-4)}
-.brx-body .dh-cg__keep{break-inside:avoid}
+.brx-body .dh-cg__cols>div{columns:2;column-gap:var(--gd-space-10)}
+.brx-body .dh-cg__beside{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:var(--gd-space-12);align-items:start}
+.brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside) :is(p,ul){margin:0 0 var(--gd-space-4);break-inside:avoid}
+.brx-body .gd2-guide .dh-cg .dh-cg__beside>div:first-child>:last-child{margin-bottom:0}
+.brx-body .gd2-guide .dh-cg figure{margin:0!important;max-width:none!important}
+.brx-body .gd2-guide .dh-cg .dh-cg__photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--gd-radius-tag);box-shadow:none}
+.brx-body .gd2-guide .dh-cg .dh-cg__ad p{margin:var(--gd-space-2) 0 0;text-align:center;font-size:var(--gd-text-xs);color:var(--gd-slate);font-weight:400}
 
 .brx-body .dh-cg__split{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);column-gap:var(--gd-space-10);align-items:start}
+.brx-body .dh-cg__split--photo{grid-template-rows:auto 1fr}
+.brx-body .dh-cg__split--photo .dh-cg__faq{grid-column:2;grid-row:1/3}
 .brx-body .gd2-guide .dh-cg .dh-cg__guides{list-style:none;margin:0;padding:0;display:block}
 .brx-body .dh-cg__guides li{position:relative;display:flex;align-items:center;gap:var(--gd-space-4);padding:var(--gd-space-4) 0;border-bottom:1.5px dashed var(--gd-sky-dark)}
 .brx-body .dh-cg__guides li:first-child{padding-top:0}
@@ -65,8 +70,12 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices ul.dh-city-prices__examples{grid-column:2;grid-row:1;margin-top:3rem;padding:0;list-style:none}
 }
 @container (max-width:759.98px){
-.brx-body .dh-cg__tiles,.brx-body .dh-cg__split{grid-template-columns:minmax(0,1fr)}
-.brx-body .dh-cg__cols{columns:1}
+.brx-body .dh-cg__tiles,.brx-body .dh-cg__split,.brx-body .dh-cg__beside{grid-template-columns:minmax(0,1fr)}
+.brx-body .dh-cg__cols>div{columns:1}
+.brx-body .dh-cg__split--photo .dh-cg__faq{grid-column:1;grid-row:auto}
+.brx-body .dh-cg__split .dh-cg__photo{display:none}
+.brx-body .dh-cg__beside{row-gap:var(--gd-space-6)}
+.brx-body .dh-cg__beside :is(.dh-cg__ad,.dh-cg__photo){width:100%;max-width:300px;margin-inline:auto!important}
 .brx-body .gd2-guide .dh-cg .dh-cg__table,.brx-body .dh-cg .dh-cg__table tbody{display:block}
 .brx-body .dh-cg .dh-cg__table thead{display:none}
 .brx-body .dh-cg .dh-cg__table tr{display:flex;flex-wrap:wrap;gap:.35rem .9rem;padding:var(--gd-space-4) 0;border-bottom:1.5px dashed var(--gd-sky-dark)}

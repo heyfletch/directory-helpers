@@ -30,8 +30,8 @@ class DH_City_Guide {
     public function __construct() {
         add_action('template_redirect', array($this, 'guard_preview'), 0);
         add_filter('bricks/element/settings', array($this, 'filter_intro'), 10, 2);
-        // After do_shortcode (11, added earlier by core), before City Prices fills the table (12).
-        add_filter('the_content', array($this, 'replace_guide'), 11);
+        // After City Prices (12) and the photos and the Lemonade picture (20), which it moves into place.
+        add_filter('the_content', array($this, 'replace_guide'), 30);
         add_action('wp_head', array($this, 'print_style'));
     }
 
@@ -159,16 +159,27 @@ class DH_City_Guide {
         if (!$city || !$trainers) {
             return $content;
         }
-        $written = wpautop(do_shortcode(get_post_field('post_content', $post_id)));
-        $prices  = json_decode((string) get_post_meta($post_id, DH_City_Prices::CITY_META, true), true);
+        $photos = array();
+        $written = preg_replace_callback('/<img\b[^>]*\bwp-image-\d+[^>]*>/', function ($m) use (&$photos) {
+            $photos[] = '<figure class="dh-cg__photo">' . $m[0] . '</figure>';
+            return '';
+        }, $content);
+        $ad = '';
+        $written = preg_replace_callback('/<figure class="gd2-guide-lemonade".*?<\/figure>/s', function ($m) use (&$ad) {
+            $ad = '<div class="dh-cg__ad">' . $m[0] . '<p>Sponsored</p></div>';
+            return '';
+        }, $written);
+        $written = preg_replace('/<p>\s*<\/p>/', '', $written);
+        $cost    = preg_match('/<div class="dh-city-prices">.*?<\/div>/s', $written, $m) ? $m[0] : '';
+        $prices  = $cost === '' ? array() : json_decode((string) get_post_meta($post_id, DH_City_Prices::CITY_META, true), true);
 
         return '<div class="dh-cg">'
             . $this->compare($trainers, $city)
             . $this->facts($trainers, $city)
-            . (empty($prices['rows']) ? '' : '<section id="cost" class="dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2><table></table></section>')
-            . $this->local($written, $city)
+            . ($cost === '' ? '' : '<div id="cost" class="dh-cg__sec dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2>' . $cost . '</div>')
+            . $this->local($written, $city, array($ad, (string) array_shift($photos)))
             . $this->guides()
-            . $this->questions($trainers, $written, $prices, $city)
+            . $this->questions($trainers, $written, $prices, $city, (string) array_shift($photos))
             . '</div>';
     }
 
@@ -185,7 +196,7 @@ class DH_City_Guide {
         list($rated, $votes) = self::totals($trainers);
         $yes = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-        $html  = '<section class="dh-cg__compare"><h2>' . esc_html($n === 1 ? 'The Dog Trainer in ' . $city : sprintf('Compare %d Dog Trainers in %s', $n, $city)) . '</h2>';
+        $html  = '<div class="dh-cg__sec dh-cg__compare"><h2>' . esc_html($n === 1 ? 'The Dog Trainer in ' . $city : sprintf('Compare %d Dog Trainers in %s', $n, $city)) . '</h2>';
         $first = $trainers[0];
         if ($rated > 1) {
             $html .= '<p>' . esc_html($rated === $n ? 'All ' . $n . ' have Google reviews' : sprintf('%d of the %d have Google reviews', $rated, $n))
@@ -215,7 +226,7 @@ class DH_City_Guide {
         if ($n > self::COMPARE_MAX) {
             $html .= '<p><a href="#directory">' . esc_html(sprintf('See all %d dog trainers in %s', $n, $city)) . '</a></p>';
         }
-        return $html . '</section>';
+        return $html . '</div>';
     }
 
     /**
@@ -246,8 +257,8 @@ class DH_City_Guide {
             }
             $html .= '</div>';
         }
-        return '<section><h2>' . esc_html('Certified and Insured Dog Trainers in ' . $city) . '</h2><div class="dh-cg__tiles">' . $html . '</div>'
-            . '<p class="dh-cg__note">These come from each trainer’s Goody Doggy profile. Ask to see proof before you book.</p></section>';
+        return '<div class="dh-cg__sec"><h2>' . esc_html('Certified and Insured Dog Trainers in ' . $city) . '</h2><div class="dh-cg__tiles">' . $html . '</div>'
+            . '<p class="dh-cg__note">These come from each trainer’s Goody Doggy profile. Ask to see proof before you book.</p></div>';
     }
 
     /**
@@ -263,21 +274,23 @@ class DH_City_Guide {
     }
 
     /**
-     * The city's own law and park text, word for word, without the section's opening line.
+     * The city's own law and park text, word for word, without the section's opening line, with a
+     * picture beside each.
+     *
+     * @param string[] $beside Picture HTML for the law and park sections
      */
-    private function local($written, $city) {
+    private function local($written, $city, $beside) {
         $html = '';
         foreach (array(
             array('/\blaws?\b|permit|leash|ordinance/i', 'Leash, License, and Vaccine Rules in ' . $city),
             array('/resource|\bparks?\b/i', 'Dog Parks and Local Help Near ' . $city),
-        ) as $s) {
+        ) as $i => $s) {
             $text = self::written_section($written, $s[0]);
             if ($text === '') {
                 continue;
             }
             $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>)/s', '', $text);
-            $text = preg_replace('/(<p>\s*<strong>(?:(?!<\/p>).)*<\/p>\s*<ul\b.*?<\/ul>)/s', '<div class="dh-cg__keep">$1</div>', $text);
-            $html .= '<section class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="dh-cg__cols">' . $text . '</div></section>';
+            $html .= '<div class="dh-cg__sec dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div>';
         }
         return $html;
     }
@@ -294,10 +307,10 @@ class DH_City_Guide {
             $html .= '<li><a href="' . esc_url(home_url($r[0])) . '"><b>' . esc_html($r[1]) . '</b><span>' . esc_html($r[2]) . '</span></a>'
                 . '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>';
         }
-        return '<section class="dh-cg__split"><h2>Before You Hire a Trainer</h2><ul class="dh-cg__guides">' . $html . '</ul></section>';
+        return '<div class="dh-cg__sec dh-cg__split"><h2>Before You Hire a Trainer</h2><ul class="dh-cg__guides">' . $html . '</ul></div>';
     }
 
-    private function questions($trainers, $written, $prices, $city) {
+    private function questions($trainers, $written, $prices, $city, $photo) {
         $qa    = array();
         $first = $trainers[0];
         if ($first['votes'] > 0 && count($trainers) > 1) {
@@ -338,7 +351,7 @@ class DH_City_Guide {
             $answer = strpos($x[1], '<p>') === 0 ? $x[1] : '<p>' . $x[1] . '</p>';
             $html  .= '<details' . ($i === 0 ? ' open' : '') . '><summary><h3>' . wptexturize(html_entity_decode($x[0], ENT_QUOTES)) . '</h3><i aria-hidden="true"></i></summary>' . $answer . '</details>';
         }
-        return '<section id="faqs" class="dh-cg__split"><h2>' . esc_html('Questions About Dog Training in ' . $city) . '</h2><div class="dh-cg__faq">' . $html . '</div></section>';
+        return '<div id="faqs" class="dh-cg__sec dh-cg__split dh-cg__split--photo"><h2>' . esc_html('Questions About Dog Training in ' . $city) . '</h2>' . $photo . '<div class="dh-cg__faq">' . $html . '</div></div>';
     }
 
     private static function sentence_list($items) {
