@@ -7,7 +7,8 @@
  * the city's own law and park text, and links to the site's guides in place of general advice.
  * It renders over the written guide at display time; post_content is never changed.
  *
- * Shows only on a preview link (?dh_guide_preview=<key>), which is never cached or indexed.
+ * Shows on every city listing with the post meta _dh_city_guide = 1. A preview link
+ * (?dh_guide_preview=<key>) shows it on any other city, never cached or indexed.
  *
  * @package Directory_Helpers
  */
@@ -22,10 +23,14 @@ if (!defined('ABSPATH')) {
 class DH_City_Guide {
 
     const PREVIEW_PARAM   = 'dh_guide_preview';
+    const LIVE_META       = '_dh_city_guide';
     const INTRO_ID        = 'hpvxyq'; // Intro text on the Cities - Field Kit template (143327)
     const COMPARE_MAX     = 12;       // rows in the comparison table before it links to the full list
     const NAMES_MAX       = 6;        // names in a fact tile before it links to the full list
     const NOT_RANKED      = 99999;
+    const NEAR_BELOW      = 4;        // a city with fewer trainers than this also compares nearby ones
+    const NEAR_ROWS       = 6;        // rows the comparison table fills to with nearby trainers
+    const NEAR_MILES      = 50;
 
     public function __construct() {
         add_action('template_redirect', array($this, 'guard_preview'), 0);
@@ -39,16 +44,20 @@ class DH_City_Guide {
         return substr(wp_hash('dh_city_guide_preview'), 0, 16);
     }
 
-    public static function is_on() {
+    public static function is_preview() {
         $given = isset($_GET[self::PREVIEW_PARAM]) ? sanitize_text_field(wp_unslash($_GET[self::PREVIEW_PARAM])) : '';
         return $given !== '' && hash_equals(self::preview_key(), $given);
+    }
+
+    public static function is_on() {
+        return self::is_preview() || get_post_meta(get_queried_object_id(), self::LIVE_META, true) === '1';
     }
 
     /**
      * Preview pages stay out of every cache and every search engine.
      */
     public function guard_preview() {
-        if (!self::is_on()) {
+        if (!self::is_preview()) {
             return;
         }
         do_action('litespeed_control_set_nocache', 'city guide preview');
@@ -71,45 +80,88 @@ class DH_City_Guide {
         if (isset($cache[$post_id])) {
             return $cache[$post_id];
         }
-        $terms = get_the_terms($post_id, 'area');
-        if (empty($terms) || is_wp_error($terms)) {
-            return $cache[$post_id] = array();
-        }
-        $posts = get_posts(array(
+        $term  = DH_Taxonomy_Helpers::get_primary_area_term($post_id);
+        $posts = !$term ? array() : get_posts(array(
             'post_type'      => 'profile',
             'post_status'    => 'publish',
             'posts_per_page' => -1,
             'no_found_rows'  => true,
-            'tax_query'      => array(array('taxonomy' => 'area', 'field' => 'term_id', 'terms' => $terms[0]->term_id)),
+            'tax_query'      => array(array('taxonomy' => 'area', 'field' => 'term_id', 'terms' => $term->term_id)),
         ));
-        $out = array();
-        foreach ($posts as $p) {
-            if (get_post_meta($p->ID, 'gbp_status', true) === 'closed_forever') {
-                continue;
-            }
-            $certs = array();
-            foreach ((array) get_post_meta($p->ID, 'certifications', true) as $c) {
-                if ($c !== '' && $c !== 'Other') {
-                    $certs[] = $c;
-                }
-            }
-            $rank  = (int) get_post_meta($p->ID, 'city_rank', true);
-            $out[] = array(
-                'name'    => get_the_title($p),
-                'url'     => get_permalink($p),
-                'rating'  => (float) get_post_meta($p->ID, 'rating_value', true),
-                'votes'   => (int) get_post_meta($p->ID, 'rating_votes_count', true),
-                'rank'    => $rank > 0 ? $rank : self::NOT_RANKED,
-                'types'   => array_filter((array) get_post_meta($p->ID, 'service_types', true)),
-                'certs'   => $certs,
-                'insured' => (bool) get_post_meta($p->ID, 'insurance', true),
-                'consult' => (bool) get_post_meta($p->ID, 'free_consult', true),
-            );
-        }
+        $out = array_values(array_filter(array_map(array(__CLASS__, 'row'), $posts)));
         usort($out, function ($a, $b) {
             return array($a['rank'], $a['name']) <=> array($b['rank'], $b['name']);
         });
         return $cache[$post_id] = $out;
+    }
+
+    /**
+     * The closest trainers outside the city, nearest first, for a city that lists only a few.
+     *
+     * @param int   $post_id  City listing ID
+     * @param array $trainers The city's own trainers
+     * @return array
+     */
+    private static function nearby($post_id, $trainers) {
+        static $cache = array();
+        if (isset($cache[$post_id])) {
+            return $cache[$post_id];
+        }
+        $term  = DH_Taxonomy_Helpers::get_primary_area_term($post_id);
+        $niche = get_the_terms($post_id, 'niche');
+        $lat   = $term ? get_term_meta($term->term_id, 'latitude', true) : '';
+        $lng   = $term ? get_term_meta($term->term_id, 'longitude', true) : '';
+        if (count($trainers) >= self::NEAR_BELOW || !$lat || !$lng || empty($niche) || is_wp_error($niche)) {
+            return $cache[$post_id] = array();
+        }
+        $miles = DH_Bricks_Query_Helpers::nearby_profile_distances($lat, $lng, wp_list_pluck($niche, 'term_id'), self::NEAR_MILES);
+        $miles = array_diff_key($miles, array_flip(array_column($trainers, 'id')));
+        asort($miles);
+        $out = array();
+        foreach ($miles as $id => $far) {
+            $row   = self::row(get_post($id));
+            $place = DH_Taxonomy_Helpers::get_city_name($id);
+            if (!$row || !$place || $place === DH_Taxonomy_Helpers::get_city_name($post_id)) {
+                continue;
+            }
+            $n            = max(1, (int) round($far));
+            $row['place'] = 'in ' . $place . ', ' . $n . ($n === 1 ? ' mile' : ' miles') . ' away';
+            $row['miles'] = $n;
+            $out[]        = $row;
+            if (count($out) + count($trainers) >= self::NEAR_ROWS) {
+                break;
+            }
+        }
+        return $cache[$post_id] = $out;
+    }
+
+    /**
+     * What the guide shows about one trainer, or null when the business has closed for good.
+     */
+    private static function row($p) {
+        if (!$p || get_post_meta($p->ID, 'gbp_status', true) === 'closed_forever') {
+            return null;
+        }
+        $certs = array();
+        foreach ((array) get_post_meta($p->ID, 'certifications', true) as $c) {
+            if ($c !== '' && $c !== 'Other') {
+                $certs[] = $c;
+            }
+        }
+        $rank = (int) get_post_meta($p->ID, 'city_rank', true);
+        return array(
+            'id'      => $p->ID,
+            'name'    => get_the_title($p),
+            'url'     => get_permalink($p),
+            'place'   => '',
+            'rating'  => (float) get_post_meta($p->ID, 'rating_value', true),
+            'votes'   => (int) get_post_meta($p->ID, 'rating_votes_count', true),
+            'rank'    => $rank > 0 ? $rank : self::NOT_RANKED,
+            'types'   => array_filter((array) get_post_meta($p->ID, 'service_types', true)),
+            'certs'   => $certs,
+            'insured' => (bool) get_post_meta($p->ID, 'insurance', true),
+            'consult' => (bool) get_post_meta($p->ID, 'free_consult', true),
+        );
     }
 
     private static function totals($trainers) {
@@ -137,6 +189,15 @@ class DH_City_Guide {
         $post     = get_queried_object();
         $trainers = self::trainers($post->ID);
         list($rated, $votes) = self::totals($trainers);
+        $near = self::nearby($post->ID, $trainers);
+        if (count($trainers) < 2 && $near) {
+            $far   = max(array_column($near, 'miles'));
+            $rest  = sprintf(' within %d %s, what each trainer offers, and the prices they post.</p>', $far, $far === 1 ? 'mile' : 'miles');
+            $settings['text'] = $trainers
+                ? '<p>' . esc_html($trainers[0]['name']) . ' is the one dog trainer listed in ' . esc_html($post->post_title) . '. Compare ' . count($near) . ' more' . $rest
+                : '<p>No dog trainer is listed in ' . esc_html($post->post_title) . ' yet. Compare the ' . (count($near) === 1 ? 'closest one' : count($near) . ' closest') . $rest;
+            return $settings;
+        }
         if (count($trainers) < 2 || !$rated) {
             return $settings;
         }
@@ -156,7 +217,8 @@ class DH_City_Guide {
         $post_id  = get_the_ID();
         $city     = DH_Taxonomy_Helpers::get_city_name($post_id);
         $trainers = self::trainers($post_id);
-        if (!$city || !$trainers) {
+        $near     = self::nearby($post_id, $trainers);
+        if (!$city) {
             return $content;
         }
         $photos = array();
@@ -174,19 +236,22 @@ class DH_City_Guide {
         $prices  = $cost === '' ? array() : json_decode((string) get_post_meta($post_id, DH_City_Prices::CITY_META, true), true);
 
         // The sections after the sidebar ends use its space too; a long trainer table clears it sooner.
-        $wide = count($trainers) >= 8 ? 'dh-cg--wide-cost' : 'dh-cg--wide-local';
+        $wide = min(count($trainers), self::COMPARE_MAX) + count($near) >= 8 ? 'dh-cg--wide-cost' : 'dh-cg--wide-local';
 
         return '<div class="dh-cg ' . $wide . '">'
-            . $this->compare($trainers, $city)
-            . $this->facts($trainers, $city)
+            . $this->compare($trainers, $near, $city)
+            . $this->facts(array_merge($trainers, $near), $near ? 'in and Near ' . $city : 'in ' . $city)
             . ($cost === '' ? '' : '<div id="cost" class="dh-cg__sec is-cost"><div class="dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2>' . $cost . '</div></div>')
             . $this->local($written, $city, array($ad, (string) array_shift($photos)))
             . $this->guides()
-            . $this->questions($trainers, $written, $prices, $city, (string) array_shift($photos))
+            . $this->questions($trainers, $near, $written, $prices, $city, (string) array_shift($photos))
             . '</div>';
     }
 
-    private function compare($trainers, $city) {
+    private function compare($trainers, $near, $city) {
+        if (!$trainers && !$near) {
+            return '';
+        }
         $types = array(
             'private' => 'Private lessons',
             'group'   => 'Group classes',
@@ -199,9 +264,9 @@ class DH_City_Guide {
         list($rated, $votes) = self::totals($trainers);
         $yes = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-        $html  = '<div class="dh-cg__sec is-compare"><div class="dh-cg__compare"><h2>' . esc_html($n === 1 ? 'The Dog Trainer in ' . $city : sprintf('Compare %d Dog Trainers in %s', $n, $city)) . '</h2>';
-        $first = $trainers[0];
+        $html  = '<div class="dh-cg__sec is-compare"><div class="dh-cg__compare"><h2>' . esc_html(self::compare_heading($n, count($near), $city)) . '</h2>';
         if ($rated > 1) {
+            $first = $trainers[0];
             $html .= '<p>' . esc_html($rated === $n ? 'All ' . $n . ' have Google reviews' : sprintf('%d of the %d have Google reviews', $rated, $n))
                 . esc_html(sprintf(', %s in all. ', number_format_i18n($votes)))
                 . self::link($first) . esc_html(sprintf(' ranks first with %s stars from %s.', number_format($first['rating'], 1), self::reviews($first['votes'])))
@@ -212,11 +277,12 @@ class DH_City_Guide {
             $html .= '<th scope="col">' . esc_html($label) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
-        foreach (array_slice($trainers, 0, self::COMPARE_MAX) as $t) {
+        foreach (array_merge(array_slice($trainers, 0, self::COMPARE_MAX), $near) as $t) {
             $html .= '<tr><th scope="row">' . self::link($t) . '<span class="dh-cg__rating">'
                 . ($t['votes'] > 0 && $t['rating'] > 0
                     ? '<b>' . number_format($t['rating'], 1) . ' stars</b> ' . esc_html(self::reviews($t['votes']))
                     : 'Not rated yet')
+                . ($t['place'] !== '' ? '<em>' . esc_html(ucfirst($t['place'])) . '</em>' : '')
                 . '</span></th>';
             foreach ($types as $key => $label) {
                 $html .= in_array($key, $t['types'], true)
@@ -232,11 +298,20 @@ class DH_City_Guide {
         return $html . '</div></div>';
     }
 
+    private static function compare_heading($n, $near, $city) {
+        if ($n === 0) {
+            return $near === 1 ? 'The Closest Dog Trainer to ' . $city : sprintf('Compare the %d Closest Dog Trainers to %s', $near, $city);
+        }
+        $own = $n === 1 ? 'The Dog Trainer in ' . $city : sprintf('Compare %d Dog Trainers in %s', $n, $city);
+        return $near ? $own . ' and ' . $near . ' Nearby' : $own;
+    }
+
     /**
      * How many trainers are certified, insured, or offer a free consultation, by name.
      */
-    private function facts($trainers, $city) {
+    private function facts($trainers, $where) {
         $n     = count($trainers);
+        $any   = false;
         $tiles = array(
             array('certs', 'name a certification'),
             array('insured', 'say they are insured'),
@@ -247,6 +322,7 @@ class DH_City_Guide {
             $has = array_values(array_filter($trainers, function ($t) use ($tile) {
                 return !empty($t[$tile[0]]);
             }));
+            $any   = $any || $has;
             $html .= '<div class="dh-cg__tile"><h3><b>' . esc_html(sprintf('%d of %d', count($has), $n)) . '</b> ' . esc_html($tile[1]) . '</h3>';
             if ($has) {
                 $html .= '<ul>';
@@ -260,20 +336,62 @@ class DH_City_Guide {
             }
             $html .= '</div>';
         }
-        return '<div class="dh-cg__sec"><div><h2>' . esc_html('Certified and Insured Dog Trainers in ' . $city) . '</h2><div class="dh-cg__tiles">' . $html . '</div>'
+        if (!$any) {
+            return '';
+        }
+        return '<div class="dh-cg__sec"><div><h2>' . esc_html('Certified and Insured Dog Trainers ' . $where) . '</h2><div class="dh-cg__tiles">' . $html . '</div>'
             . '<p class="dh-cg__note">These come from each trainer’s Goody Doggy profile. Ask to see proof before you book.</p></div></div>';
     }
 
     /**
-     * One section of the written guide, by a pattern its h2 matches.
+     * One section of the written guide, by a pattern its heading matches. Some guides keep every
+     * section under one h2, so their h3s are read next. The city name is left out of the match
+     * ("Deer Park" is not a park section).
      */
-    private static function written_section($written, $pattern) {
-        foreach (preg_split('/(?=<h2\b)/', $written) as $part) {
-            if (preg_match('/^<h2\b[^>]*>(.*?)<\/h2>(.*)$/s', $part, $m) && preg_match($pattern, wp_strip_all_tags($m[1]))) {
-                return trim($m[2]);
+    private static function written_section($written, $pattern, $city) {
+        foreach (array('2', '3') as $level) {
+            foreach (preg_split('/(?=<h' . $level . '\b)/', $written) as $part) {
+                if (preg_match('/^<h' . $level . '\b[^>]*>(.*?)<\/h' . $level . '>(.*)$/s', $part, $m)
+                    && preg_match($pattern, str_ireplace($city, '', html_entity_decode(wp_strip_all_tags($m[1]), ENT_QUOTES)))) {
+                    return trim(preg_split('/<hr\b|<h2\b/', $m[2])[0]);
+                }
             }
         }
         return '';
+    }
+
+    /**
+     * Bold lead words for a rules paragraph that has none, so each rule can be found at a glance.
+     * A topic is named once; a second paragraph on it joins the first.
+     */
+    private static function label_rules($html) {
+        $topics = array(
+            'Rabies shots'         => '/rabies|vaccinat/i',
+            'Trainer insurance'    => '/\binsur|bonded/i',
+            'Trainer licenses'     => '/trainer.{0,90}(licen|certif)|(licen|certif).{0,90}trainer|business licen/is',
+            'Barking'              => '/\bbark|nuisance|noise/i',
+            'Leash'                => '/leash|at large|restrain|under .{0,25}control/i',
+            'Dog license'          => '/\blicen/i',
+            'Kennels'              => '/kennel|board and train/i',
+            'Lost pets and shelter' => '/lost pets|shelter|microchip|stray/i',
+        );
+        $used = array();
+        return preg_replace_callback('/<p>(.*?)<\/p>/s', function ($m) use ($topics, &$used) {
+            if (preg_match('/^\s*<(strong|b)\b/', $m[1])) {
+                return $m[0];
+            }
+            $text = wp_strip_all_tags($m[1]);
+            foreach ($topics as $label => $pattern) {
+                if (preg_match($pattern, $text)) {
+                    if (isset($used[$label])) {
+                        return $m[0];
+                    }
+                    $used[$label] = true;
+                    return '<p><strong>' . $label . ':</strong> ' . $m[1] . '</p>';
+                }
+            }
+            return $m[0];
+        }, $html);
     }
 
     /**
@@ -285,14 +403,17 @@ class DH_City_Guide {
     private function local($written, $city, $beside) {
         $html = '';
         foreach (array(
-            array('/\blaws?\b|permit|leash|ordinance/i', 'Leash, License, and Vaccine Rules in ' . $city),
-            array('/resource|\bparks?\b/i', 'Dog Parks and Local Help Near ' . $city),
+            array('/\blaws?\b|permit|leash|ordinance|\brules?\b|regulation/i', 'Leash, License, and Vaccine Rules in ' . $city),
+            array('/resource|\bparks?\b|places to practice|\bspots\b/i', 'Dog Parks and Local Help Near ' . $city),
         ) as $i => $s) {
-            $text = self::written_section($written, $s[0]);
+            $text = self::written_section($written, $s[0], $city);
             if ($text === '') {
                 continue;
             }
-            $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>)/s', '', $text);
+            $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>|<ul>\s*<li>\s*<strong>)/s', '', $text);
+            if ($i === 0) {
+                $text = self::label_rules(preg_replace('/^<p>(?!\s*<strong>)(?:(?!<\/p>|unincorporated).)*<\/p>\s*(?=<p>)/s', '', $text));
+            }
             $html .= '<div class="dh-cg__sec is-local"><div class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div></div>';
         }
         return $html;
@@ -313,10 +434,10 @@ class DH_City_Guide {
         return '<div class="dh-cg__sec is-split"><div class="dh-cg__split"><h2>Before You Hire a Trainer</h2><ul class="dh-cg__guides">' . $html . '</ul></div></div>';
     }
 
-    private function questions($trainers, $written, $prices, $city, $photo) {
+    private function questions($trainers, $near, $written, $prices, $city, $photo) {
         $qa    = array();
-        $first = $trainers[0];
-        if ($first['votes'] > 0 && count($trainers) > 1) {
+        if (count($trainers) > 1 && $trainers[0]['votes'] > 0) {
+            $first = $trainers[0];
             $qa[] = array(
                 'Who is the top-ranked dog trainer in ' . $city . '?',
                 self::link($first) . esc_html(sprintf(' ranks first on Goody Doggy, with %s stars from %s on Google.', number_format($first['rating'], 1), self::reviews($first['votes']))),
@@ -326,26 +447,39 @@ class DH_City_Guide {
         if ($cost !== '') {
             $qa[] = array('How much do dog trainers charge near ' . $city . '?', $cost);
         }
-        foreach (array('home' => 'Who offers in-home dog training in %s?', 'board' => 'Who offers board and train in %s?') as $type => $q) {
-            $has = array_values(array_filter($trainers, function ($t) use ($type) {
+        foreach (array('home' => 'Who offers in-home dog training %s?', 'board' => 'Who offers board and train %s?') as $type => $q) {
+            $offers = function ($t) use ($type) {
                 return in_array($type, $t['types'], true);
-            }));
+            };
+            $has   = array_values(array_filter($trainers, $offers));
+            $where = $has ? 'in ' : 'near ';
+            $has   = $has ? $has : array_values(array_filter($near, $offers));
             if ($has) {
-                $names = array_map(array(__CLASS__, 'link'), array_slice($has, 0, self::NAMES_MAX));
+                $names = array_map(function ($t) {
+                    return self::link($t) . ($t['place'] !== '' ? ' ' . esc_html(preg_replace('/,.*$/', '', $t['place'])) : '');
+                }, array_slice($has, 0, self::NAMES_MAX));
                 $more  = count($has) - count($names);
                 if ($more > 0) {
                     $names[] = '<a href="#directory">' . $more . ' more</a>';
                 }
-                $qa[] = array(sprintf($q, $city), self::sentence_list($names) . '.');
+                $qa[] = array(sprintf($q, $where . $city), self::sentence_list($names) . '.');
             }
         }
-        foreach (array('/leash law/i', '/dog license/i') as $pattern) {
-            if (preg_match_all('/<h3\b[^>]*>(.*?)<\/h3>(.*?)(?=<h[1-6]\b|<hr|\z)/s', $written, $m, PREG_SET_ORDER)) {
-                foreach ($m as $x) {
-                    if (preg_match($pattern, $x[1])) {
-                        $qa[] = array(wp_strip_all_tags($x[1]), trim($x[2]));
-                        break;
+        // The city's own questions; everything general stays on the guides.
+        preg_match_all('/<h([34])\b[^>]*>(.*?)<\/h\1>(.*?)(?=<h[1-6]\b|<hr|\z)/s', $written, $asked, PREG_SET_ORDER);
+        foreach (array('/leash law/i', '/dog license|license for my dog/i', '/off-leash recall/i', '/which dog parks/i', '/\b(beach|trail)/i') as $pattern) {
+            foreach ($asked as $x) {
+                $q = wp_strip_all_tags($x[2]);
+                if (substr(trim(html_entity_decode($q, ENT_QUOTES)), -1) === '?' && preg_match($pattern, $q)) {
+                    if (stripos($q, 'recall') !== false && stripos($q, $city) === false) {
+                        $q = 'Where can I practice off-leash recall near ' . $city . '?';
+                    } elseif (preg_match('/\b(beach|trail)/i', $q) && stripos($q, $city) === false) {
+                        $q = str_replace(array('beaches/trails', ' for training?'), array('beaches or trails', ' near ' . $city . '?'), $q);
                     }
+                    // Some written guides say "in Carver or county" where the county name was never filled in.
+                    $q    = preg_replace('/\s+or county\b/', '', $q);
+                    $qa[] = array($q, trim($x[3]));
+                    break;
                 }
             }
         }

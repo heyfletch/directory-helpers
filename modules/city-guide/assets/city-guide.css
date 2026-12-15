@@ -15,6 +15,7 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__table tbody th a{display:inline-block;font:700 var(--gd-text-base)/1.25 var(--gd-font-display)}
 .brx-body .dh-cg__rating{display:block;margin-top:.15rem;color:var(--gd-slate)}
 .brx-body .dh-cg__rating b{font-weight:500;color:var(--gd-ink)}
+.brx-body .dh-cg__rating em{display:block;font-style:normal}
 .brx-body .dh-cg__table .is-yes svg{display:block;margin:auto;color:var(--gd-blue)}
 .brx-body .dh-cg__table .is-no i{display:block;width:10px;height:2px;margin:auto;background:#b9c3cd}
 .brx-body .dh-cg__table td span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

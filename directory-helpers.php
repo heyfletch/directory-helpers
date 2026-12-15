@@ -973,7 +973,7 @@ class Directory_Helpers {
             ),
             'city-guide' => array(
                 'name' => __('City Guide', 'directory-helpers'),
-                'description' => __('The rebuilt city page guide: trainers compared by service, who is certified, insured, or offers a free consultation, posted prices, the city\'s own law and park text, and links to the site\'s guides. Shows only on a private preview link.', 'directory-helpers'),
+                'description' => __('The rebuilt city page guide: trainers compared by service, who is certified, insured, or offers a free consultation, posted prices, the city\'s own law and park text, and links to the site\'s guides. Shows on cities with the post meta _dh_city_guide = 1, or on a private preview link.', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/city-guide/city-guide.php',
                 'class' => 'DH_City_Guide'
             ),
