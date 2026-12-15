@@ -69,7 +69,7 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__cost .dh-city-prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18rem);column-gap:var(--gd-space-10);align-items:start;margin:0}
 .brx-body .dh-cg__cost .dh-city-prices>*{grid-column:1}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices>p{grid-column:1/-1}
-.brx-body .gd2-guide .dh-cg .dh-cg__cost .dh-city-prices>ul{margin-bottom:0}
+.brx-body .gd2-guide .dh-cg .dh-cg__cost :is(.dh-city-prices,.dh-city-prices>ul){margin-bottom:0}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices p.dh-city-prices__lead{grid-column:2;grid-row:1;margin:.65em 0 0;font-size:var(--gd-text-base)}
 .brx-body .gd2-guide .dh-cg__cost .dh-city-prices ul.dh-city-prices__examples{grid-column:2;grid-row:1;margin-top:3rem;padding:0;list-style:none;font-size:var(--gd-text-sm)}
 }
