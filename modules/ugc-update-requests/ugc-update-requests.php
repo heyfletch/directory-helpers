@@ -39,9 +39,15 @@ class DH_UGC_Update_Requests {
     const TOKEN_TTL = 31536000;
 
     /**
-     * Days a trainer must wait between submissions.
+     * Submissions accepted per profile per calendar day (site timezone).
      */
-    const RESUBMIT_DAYS = 30;
+    const MAX_PER_DAY = 5;
+
+    /**
+     * Error key for form-level messages. It must match no field name: Fluent
+     * Forms puts an error on a hidden field inside that input, where nobody sees it.
+     */
+    const FORM_ERROR_KEY = 'dh_update_request';
 
     /**
      * Form field name => ACF field name map for prefilling.
@@ -235,7 +241,7 @@ class DH_UGC_Update_Requests {
     }
 
     /**
-     * Stamp the profile when an update request is submitted (drives the resubmit window).
+     * Stamp the profile when an update request is submitted (drives the daily limit and the ratings trainer lock).
      */
     public function record_submission( $entry_id, $form_data, $form ) {
         if ( (int) $form->id !== self::FORM_ID ) {
@@ -244,13 +250,27 @@ class DH_UGC_Update_Requests {
         $token_id = $this->resolve_token( isset( $form_data['token'] ) ? $form_data['token'] : '' );
         if ( $token_id ) {
             update_post_meta( $token_id, 'update_request_last', current_time( 'mysql' ) );
+            $this->count_submission( $token_id, 'update_request_today' );
             return;
         }
         $pid = $this->resolve_profile_id( isset( $form_data['profile_id'] ) ? $form_data['profile_id'] : 0 );
         if ( $pid ) {
             // Separate stamp so unverified submissions can never lock out the owner's magic link.
             update_post_meta( $pid, 'update_request_last_unverified', current_time( 'mysql' ) );
+            $this->count_submission( $pid, 'update_request_today_unverified' );
         }
+    }
+
+    /**
+     * Submissions already accepted today for a profile. Stored as "Y-m-d|count".
+     */
+    private function submissions_today( $post_id, $key ) {
+        $parts = explode( '|', (string) get_post_meta( $post_id, $key, true ) );
+        return ( 2 === count( $parts ) && wp_date( 'Y-m-d' ) === $parts[0] ) ? (int) $parts[1] : 0;
+    }
+
+    private function count_submission( $post_id, $key ) {
+        update_post_meta( $post_id, $key, wp_date( 'Y-m-d' ) . '|' . ( $this->submissions_today( $post_id, $key ) + 1 ) );
     }
 
     /**
@@ -295,13 +315,12 @@ class DH_UGC_Update_Requests {
         $token_id = $this->resolve_token( isset( $formData['token'] ) ? $formData['token'] : '' );
         $post_id  = $token_id ? $token_id : $this->resolve_profile_id( isset( $formData['profile_id'] ) ? $formData['profile_id'] : 0 );
         if ( ! $post_id ) {
-            $errors['token'] = array( 'We could not tell which profile this is for. Please use the link from your Goody Doggy email or the "update your profile" link on your profile page.' );
+            $errors[ self::FORM_ERROR_KEY ] = array( 'We could not tell which profile this is for. Please use the link from your Goody Doggy email or the "update your profile" link on your profile page.' );
             return $errors;
         }
-        $last_key = $token_id ? 'update_request_last' : 'update_request_last_unverified';
-        $last     = get_post_meta( $post_id, $last_key, true );
-        if ( $last && ( time() - strtotime( $last ) ) < self::RESUBMIT_DAYS * DAY_IN_SECONDS ) {
-            $errors['token'] = array( 'You recently sent us an update - we can accept one submission every ' . self::RESUBMIT_DAYS . ' days. We are still working through the changes you already sent.' );
+        $key = $token_id ? 'update_request_today' : 'update_request_today_unverified';
+        if ( $this->submissions_today( $post_id, $key ) >= self::MAX_PER_DAY ) {
+            $errors[ self::FORM_ERROR_KEY ] = array( 'This profile has reached its limit of ' . self::MAX_PER_DAY . ' updates for today. Please send your next change tomorrow.' );
         }
         return $errors;
     }
