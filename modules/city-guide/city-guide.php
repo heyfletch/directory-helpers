@@ -362,7 +362,7 @@ class DH_City_Guide {
 
     /**
      * Bold lead words for a rules paragraph that has none, so each rule can be found at a glance.
-     * A topic is named once; a second paragraph on it joins the first.
+     * The topic a paragraph opens with names it, and a topic is named once.
      */
     private static function label_rules($html) {
         $topics = array(
@@ -381,16 +381,19 @@ class DH_City_Guide {
                 return $m[0];
             }
             $text = wp_strip_all_tags($m[1]);
+            $lead = '';
+            $at   = PHP_INT_MAX;
             foreach ($topics as $label => $pattern) {
-                if (preg_match($pattern, $text)) {
-                    if (isset($used[$label])) {
-                        return $m[0];
-                    }
-                    $used[$label] = true;
-                    return '<p><strong>' . $label . ':</strong> ' . $m[1] . '</p>';
+                if (preg_match($pattern, $text, $hit, PREG_OFFSET_CAPTURE) && $hit[0][1] < $at) {
+                    $lead = $label;
+                    $at   = $hit[0][1];
                 }
             }
-            return $m[0];
+            if ($lead === '' || isset($used[$lead])) {
+                return $m[0];
+            }
+            $used[$lead] = true;
+            return '<p><strong>' . $lead . ':</strong> ' . $m[1] . '</p>';
         }, $html);
     }
 
@@ -403,7 +406,7 @@ class DH_City_Guide {
     private function local($written, $city, $beside) {
         $html = '';
         foreach (array(
-            array('/\blaws?\b|permit|leash|ordinance|\brules?\b|regulation/i', 'Leash, License, and Vaccine Rules in ' . $city),
+            array('/\blaws?\b|permit|leash|ordinance|\brules?\b|regulation|local.*considerations/i', 'Leash, License, and Vaccine Rules in ' . $city),
             array('/resource|\bparks?\b|places to practice|\bspots\b/i', 'Dog Parks and Local Help Near ' . $city),
         ) as $i => $s) {
             $text = self::written_section($written, $s[0], $city);
@@ -411,6 +414,7 @@ class DH_City_Guide {
                 continue;
             }
             $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>|<ul>\s*<li>\s*<strong>)/s', '', $text);
+            $text = preg_replace('/^<p>(?:These|The following)\b[^<]*<\/p>\s*(?=\S)/', '', $text);
             if ($i === 0) {
                 $text = self::label_rules(preg_replace('/^<p>(?!\s*<strong>)(?:(?!<\/p>|unincorporated).)*<\/p>\s*(?=<p>)/s', '', $text));
             }
