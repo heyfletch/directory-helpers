@@ -416,7 +416,9 @@ class DH_City_Guide {
             $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>|<ul>\s*<li>\s*<strong>)/s', '', $text);
             $text = preg_replace('/^<p>(?:These|The following)\b[^<]*<\/p>\s*(?=\S)/', '', $text);
             if ($i === 0) {
-                $text = self::label_rules(preg_replace('/^<p>(?!\s*<strong>)(?:(?!<\/p>|unincorporated).)*<\/p>\s*(?=<p>)/s', '', $text));
+                // The opening line goes when it only says that rules exist, and stays when it states one.
+                $states = 'unincorporated|\bdogs? must\b|requires? (?:all )?dogs\b|dogs (?:are|be) required|-foot|\bfeet\b|\bon (?:a )?leash\b|leashed|restrained';
+                $text   = self::label_rules(preg_replace('/^<p>(?!\s*<strong>)(?:(?!<\/p>|' . $states . ').)*<\/p>\s*(?=<p>)/is', '', $text));
             }
             $html .= '<div class="dh-cg__sec is-local"><div class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div></div>';
         }
