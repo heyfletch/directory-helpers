@@ -237,19 +237,30 @@ class DH_City_Guide {
 
         $compare = $this->compare($trainers, $near, $city);
         $facts   = $this->facts(array_merge($trainers, $near), $near ? 'in and Near ' . $city : 'in ' . $city);
-        // Sections that start below the sidebar's end use its space too. Heights are the measured
-        // desktop ones: the sidebar with and without its video, and the two sections beside it.
-        $beside = 178 + 82 * min(count($trainers), self::COMPARE_MAX) + 95 * count($near) + ($facts === '' ? 0 : 390);
-        $wide   = $beside > (get_post_meta($post_id, 'video_overview', true) ? 1160 : 700) ? 'dh-cg--wide-cost' : 'dh-cg--wide-local';
+        // Sections that start below the sidebar's end use its space too. Heights are the least each
+        // section measures on a desktop screen, and the sidebar's is the most, with and without its video.
+        $sections = array(
+            array($compare, 110 + (self::totals($trainers)[0] > 1 ? 67 : 0) + 74 * min(count($trainers), self::COMPARE_MAX) + 94 * count($near)),
+            array($facts, 280),
+            array($cost === '' ? '' : '<div id="cost" class="dh-cg__sec is-cost"><div class="dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2>' . $cost . '</div></div>', 480),
+        );
+        foreach ($this->local($written, $city, array($ad, (string) array_shift($photos))) as $local) {
+            $sections[] = array($local, 240);
+        }
+        $sections[] = array($this->guides(), 350);
+        $sections[] = array($this->questions($trainers, $near, $written, $prices, $city, (string) array_shift($photos)), 400);
 
-        return '<div class="dh-cg ' . $wide . '">'
-            . $compare
-            . $facts
-            . ($cost === '' ? '' : '<div id="cost" class="dh-cg__sec is-cost"><div class="dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2>' . $cost . '</div></div>')
-            . $this->local($written, $city, array($ad, (string) array_shift($photos)))
-            . $this->guides()
-            . $this->questions($trainers, $near, $written, $prices, $city, (string) array_shift($photos))
-            . '</div>';
+        $sidebar = get_post_meta($post_id, 'video_overview', true) ? 1180 : 700;
+        $top     = 0;
+        $html    = '';
+        foreach ($sections as $section) {
+            if ($section[0] === '') {
+                continue;
+            }
+            $html .= $top < $sidebar ? $section[0] : preg_replace('/class="dh-cg__sec/', '$0 is-wide', $section[0], 1);
+            $top  += $section[1] + 48;
+        }
+        return '<div class="dh-cg">' . $html . '</div>';
     }
 
     private function compare($trainers, $near, $city) {
@@ -406,9 +417,10 @@ class DH_City_Guide {
      * picture beside each.
      *
      * @param string[] $beside Picture HTML for the law and park sections
+     * @return string[] One entry per section the guide has
      */
     private function local($written, $city, $beside) {
-        $html = '';
+        $html = array();
         foreach (array(
             array('/\blaws?\b|permit|leash|ordinance|\brules?\b|regulation|local.*considerations/i', 'Leash, License, and Vaccine Rules in ' . $city),
             array('/resource|\bparks?\b|places to practice|\bspots\b/i', 'Dog Parks and Local Help Near ' . $city),
@@ -425,7 +437,7 @@ class DH_City_Guide {
             if ($i === 0) {
                 $text = self::label_rules($text);
             }
-            $html .= '<div class="dh-cg__sec is-local"><div class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div></div>';
+            $html[] = '<div class="dh-cg__sec is-local"><div class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div></div>';
         }
         return $html;
     }

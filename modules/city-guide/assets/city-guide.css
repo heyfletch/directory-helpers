@@ -108,5 +108,5 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__local .dh-cg__beside>div:first-child{columns:2;column-gap:var(--gd-space-10)}
 }
 @media (min-width:1100px){
-.brx-body :is(.dh-cg--wide-cost>.is-cost,.dh-cg--wide-cost>.is-cost~.dh-cg__sec,.dh-cg--wide-local>.is-local,.dh-cg--wide-local>.is-local~.dh-cg__sec){width:calc(100% + 340px + var(--gd-space-16))}
+.brx-body .dh-cg>.is-wide{width:calc(100% + 340px + var(--gd-space-16))}
 }
