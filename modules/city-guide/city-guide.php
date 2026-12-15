@@ -446,6 +446,7 @@ class DH_City_Guide {
         $rows = array(
             array('/dog-trainer-questions/how-to-choose-a-dog-trainer/', 'How to choose a dog trainer', 'What to look for, and what should make you walk away.'),
             array('/dog-trainer-questions/questions-to-ask-a-dog-trainer/', 'Questions to ask before you hire', 'What to ask on the first call, and what a good answer sounds like.'),
+            array('/dog-trainer-questions/which-dog-training-method/', 'Dog training methods', 'What reward-based, balanced, and e-collar training mean, and which to choose.'),
             array('/dog-trainer-certifications/', 'What the certification letters mean', 'CPDT-KA, KPA-CTP, and the rest, in plain words.'),
             array('/dog-training-cost/', 'What dog training costs in every state', 'Prices that trainers post themselves.'),
         );
