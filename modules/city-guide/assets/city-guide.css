@@ -6,6 +6,7 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .dh-cg__sec+.dh-cg__sec{padding-top:var(--gd-space-12);border-top:2px dashed var(--gd-sky-dark)}
 
 .brx-body .gd2-guide .dh-cg .dh-cg__table{display:table;width:100%;margin:var(--gd-space-6) 0 0;border-collapse:collapse;border-radius:0;box-shadow:none;overflow:visible;font-size:var(--gd-text-sm)}
+.brx-body .gd2-guide .dh-cg h2+.dh-cg__table{margin-top:0}
 .brx-body .gd2-guide .dh-cg .dh-cg__table :is(th,td){background:none;border-bottom:1.5px dashed var(--gd-sky-dark);padding:.8rem .5rem;text-align:center;vertical-align:middle;white-space:nowrap;font-weight:400;color:var(--gd-ink)}
 .brx-body .gd2-guide .dh-cg .dh-cg__table thead th{background:var(--gd-mist);border-bottom:0;font-weight:500;color:var(--gd-blue-deep)}
 .brx-body .gd2-guide .dh-cg .dh-cg__table thead th:first-child{border-radius:12px 0 0 12px}
@@ -34,7 +35,7 @@ body.brx-body .gd2-guide:has(.dh-cg),body.brx-body .gd2-guide:has(.dh-cg) .brxe-
 .brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside) :is(p,li){break-inside:avoid}
 .brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside) :is(h3,h4){margin:var(--gd-space-6) 0 var(--gd-space-2);font:700 var(--gd-text-lg)/1.25 var(--gd-font-display);color:var(--gd-blue-deep);break-after:avoid}
 .brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside)>div>:is(h3,h4):first-child{margin-top:0}
-.brx-body .gd2-guide .dh-cg .dh-cg__beside>div:first-child>:last-child{margin-bottom:0}
+.brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside)>div:first-child>:last-child{margin-bottom:0}
 .brx-body .gd2-guide .dh-cg :is(.dh-cg__cols,.dh-cg__beside) p:has(+ul){break-after:avoid}
 .brx-body .gd2-guide .dh-cg__cost table{display:table}
 .brx-body .gd2-guide .dh-cg .dh-cg__cost :is(.dh-city-prices,.dh-city-prices>ul){margin-bottom:0}
