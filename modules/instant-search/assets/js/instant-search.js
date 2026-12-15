@@ -243,20 +243,20 @@
     // typing, with how many results it found, and the result they open. Text that could be an email
     // address or a phone number is never sent.
     var settle = 0, waiting = null, saved = {};
-    function saveSearch(){
+    function saveSearch(leaving){
       clearTimeout(settle);
       var s = waiting; waiting = null;
       if(!s || saved[s.term] || !window.gdTrack) return;
       if(s.term.indexOf('@') !== -1 || s.term.replace(/\D/g, '').length > 6) return;
       saved[s.term] = true;
-      window.gdTrack('site_search', {search_term: s.term.slice(0, 100), results: s.results});
+      window.gdTrack('site_search', {search_term: s.term.slice(0, 100), results: s.results}, leaving === true);
     }
     function savePick(opt){
-      saveSearch();
-      if(opt && window.gdTrack) window.gdTrack('site_search_pick', {picked: opt.textContent.trim().slice(0, 100), picked_type: {c:'city', s:'state', p:'trainer'}[opt.dataset.type] || ''});
+      saveSearch(true);
+      if(opt && window.gdTrack) window.gdTrack('site_search_pick', {picked: opt.textContent.trim().slice(0, 100), picked_type: {c:'city', s:'state', p:'trainer'}[opt.dataset.type] || ''}, true);
     }
-    panel.addEventListener('click', function(e){ savePick(e.target.closest('.dhis-item')); });
-    input.addEventListener('blur', saveSearch);
+    panel.addEventListener('click', function(e){ var opt = e.target.closest('.dhis-item'); if(opt) savePick(opt); });
+    input.addEventListener('blur', function(){ saveSearch(true); });
     input.addEventListener('input', function(){ clearTimeout(settle); waiting = null; });
 
     function runSearch(){

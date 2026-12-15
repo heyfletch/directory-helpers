@@ -176,16 +176,50 @@
 		return true;
 	}
 
-	window.gdTrack = function ( name, props ) {
-		// The site's click tracker is left out for people who are not counted, such as admins.
-		if ( ! window.__gdClickTrackerAttached ) { return; }
-		var id = document.body.className.match( /\b(?:postid|page-id)-(\d+)\b/ );
-		props.page_id = id ? id[ 1 ] : '';
+	function toGoogle( name, props ) {
 		window.dataLayer = window.dataLayer || [];
 		if ( typeof window.gtag !== 'function' ) {
 			window.gtag = function () { window.dataLayer.push( arguments ); };
 		}
-		window.gtag( 'event', name, Object.assign( { transport_type: 'beacon' }, props ) );
+		window.gtag( 'event', name, props );
+	}
+
+	// Google's tag sends an event twice when the page closes right after it, so an event from a click
+	// that opens another page here waits in sessionStorage and goes out once, from the next page (or
+	// from this one when the click opened a new tab). page_location keeps the page it happened on.
+	var LEAVING = 'gd_track_leaving';
+	function sendLeft() {
+		try {
+			var left = JSON.parse( sessionStorage.getItem( LEAVING ) || '[]' );
+			sessionStorage.removeItem( LEAVING );
+			left.forEach( function ( item ) { toGoogle( item[ 0 ], item[ 1 ] ); } );
+		} catch ( err ) {}
+	}
+	if ( document.prerendering ) {
+		document.addEventListener( 'prerenderingchange', sendLeft, { once: true } );
+	} else {
+		sendLeft();
+	}
+	window.addEventListener( 'pageshow', function ( e ) { if ( e.persisted ) { sendLeft(); } } );
+
+	// leaving: true when the same click opens another page of this site. The site's click tracker
+	// also sends its internal_click through this.
+	window.gdToGoogle = function ( name, props, leaving ) {
+		if ( ! leaving ) { toGoogle( name, props ); return; }
+		try {
+			var left = JSON.parse( sessionStorage.getItem( LEAVING ) || '[]' );
+			left.push( [ name, Object.assign( { page_location: location.href }, props ) ] );
+			sessionStorage.setItem( LEAVING, JSON.stringify( left ) );
+			setTimeout( sendLeft, 3000 );
+		} catch ( err ) { toGoogle( name, props ); }
+	};
+
+	window.gdTrack = function ( name, props, leaving ) {
+		// The site's click tracker is left out for people who are not counted, such as admins.
+		if ( ! window.__gdClickTrackerAttached ) { return; }
+		var id = document.body.className.match( /\b(?:postid|page-id)-(\d+)\b/ );
+		props.page_id = id ? id[ 1 ] : '';
+		window.gdToGoogle( name, props, leaving );
 		queue.push( [ name, props ] );
 		if ( ! flush() && ! timer ) {
 			var tries = 0;
@@ -229,7 +263,7 @@
 				trainer: words( link ),
 				rating: words( row.querySelector( '.dh-cg__rating' ) ),
 				services: [].map.call( row.querySelectorAll( 'td.is-yes' ), words ).join( ', ' ).slice( 0, 100 )
-			} );
+			}, true );
 			return;
 		}
 		var summary = e.target.closest( '.dh-cg__faq summary' );
