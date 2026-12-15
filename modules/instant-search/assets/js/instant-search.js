@@ -239,6 +239,26 @@
 
     var state = {root: el, input: input, panel: panel, limit: limit, activeIndex: -1, results: [], labels: labels};
 
+    // Saves what visitors look for (window.gdTrack, assets/js/ph-fit.js): each search once they stop
+    // typing, with how many results it found, and the result they open. Text that could be an email
+    // address or a phone number is never sent.
+    var settle = 0, waiting = null, saved = {};
+    function saveSearch(){
+      clearTimeout(settle);
+      var s = waiting; waiting = null;
+      if(!s || saved[s.term] || !window.gdTrack) return;
+      if(s.term.indexOf('@') !== -1 || s.term.replace(/\D/g, '').length > 6) return;
+      saved[s.term] = true;
+      window.gdTrack('site_search', {search_term: s.term.slice(0, 100), results: s.results});
+    }
+    function savePick(opt){
+      saveSearch();
+      if(opt && window.gdTrack) window.gdTrack('site_search_pick', {picked: opt.textContent.trim().slice(0, 100), picked_type: {c:'city', s:'state', p:'trainer'}[opt.dataset.type] || ''});
+    }
+    panel.addEventListener('click', function(e){ savePick(e.target.closest('.dhis-item')); });
+    input.addEventListener('blur', saveSearch);
+    input.addEventListener('input', function(){ clearTimeout(settle); waiting = null; });
+
     function runSearch(){
       var q = normalize(input.value);
       if(q.length < minChars){ panel.innerHTML=''; el.setAttribute('aria-expanded','false'); return; }
@@ -272,6 +292,10 @@
 
         state.results = groupAndLimit(ranked, limit, capsOverride);
         renderResults(state);
+        clearTimeout(settle);
+        waiting = {term: input.value.trim().toLowerCase().replace(/\s+/g, ' '), results: state.results.length};
+        if(waiting.term.length < 3) waiting = null;
+        else settle = setTimeout(saveSearch, 2500);
       });
     }
 
@@ -288,7 +312,7 @@
       } else if(key === 'Enter'){
         var options = panel.querySelectorAll('[role="option"]');
         if(options.length && state.activeIndex >=0){
-          e.preventDefault(); var url = options[state.activeIndex].dataset.url;
+          e.preventDefault(); savePick(options[state.activeIndex]); var url = options[state.activeIndex].dataset.url;
         window.location.href = url.startsWith('http') ? url : (window.location.origin + url);
         }
       } else if(key === 'Escape'){

@@ -136,3 +136,108 @@
 		watch();
 	}
 } )();
+
+/**
+ * Visitor choices (rides in this file for the same reason as the blocks above: every cached page
+ * already loads it, so it reaches the whole site with no page purge; to switch it off, delete this
+ * block and purge this file's URL at Cloudflare).
+ *
+ * window.gdTrack( name, props ) sends one event to Google Analytics and to the site's own event
+ * table. It carries only the choice and the page, never a name, email or phone number. Events here:
+ *   filter_choice     a trainer filter picked on a city or state page
+ *   comparison_click  a trainer opened from the comparison table on a city page
+ *   question_open     a question opened on a city page
+ * The search box sends site_search and site_search_pick from its own script through gdTrack.
+ */
+( function () {
+	var getApi = new Function( 'return typeof Analytics' + 'WP === "undefined" ? null : Analytics' + 'WP;' );
+	var queue = [];
+	var timer = 0;
+
+	// keepalive lets the row save when the same click opens another page.
+	function flush() {
+		var api = getApi();
+		var vars = window[ 'analytics' + 'wp_vars' ];
+		if ( ! api || ! api.getAnalyticsData || ! vars ) { return false; }
+		while ( queue.length ) {
+			var item = queue.shift();
+			fetch( vars.ajaxurl, {
+				method: 'POST',
+				keepalive: true,
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams( {
+					action: 'analytics' + 'wp_send_analytics',
+					event_type: item[ 0 ],
+					analyticsData: JSON.stringify( api.getAnalyticsData() ),
+					eventProperties: JSON.stringify( item[ 1 ] )
+				} )
+			} ).catch( function () {} );
+		}
+		return true;
+	}
+
+	window.gdTrack = function ( name, props ) {
+		// The site's click tracker is left out for people who are not counted, such as admins.
+		if ( ! window.__gdClickTrackerAttached ) { return; }
+		var id = document.body.className.match( /\b(?:postid|page-id)-(\d+)\b/ );
+		props.page_id = id ? id[ 1 ] : '';
+		window.dataLayer = window.dataLayer || [];
+		if ( typeof window.gtag !== 'function' ) {
+			window.gtag = function () { window.dataLayer.push( arguments ); };
+		}
+		window.gtag( 'event', name, Object.assign( { transport_type: 'beacon' }, props ) );
+		queue.push( [ name, props ] );
+		if ( ! flush() && ! timer ) {
+			var tries = 0;
+			timer = setInterval( function () {
+				if ( flush() || ++tries > 120 ) { clearInterval( timer ); timer = 0; }
+			}, 250 );
+		}
+	};
+
+	function words( el ) { return el ? el.textContent.replace( /\s+/g, ' ' ).trim().slice( 0, 100 ) : ''; }
+
+	// /best/leander-tx-dog-trainers/ is a city page, /top/texas-dog-trainers/ a state page.
+	function place() {
+		var city = location.pathname.match( /^\/best\/(.+)-([a-z]{2})-dog-trainers\// );
+		var state = location.pathname.match( /^\/top\/(.+)-dog-trainers\// );
+		function title( slug ) {
+			return slug.split( '-' ).map( function ( w ) { return w.charAt( 0 ).toUpperCase() + w.slice( 1 ); } ).join( ' ' );
+		}
+		if ( city ) { return { city: title( city[ 1 ] ), state: city[ 2 ].toUpperCase() }; }
+		return state ? { city: '', state: state[ 1 ] === 'washington-dc' ? 'DC' : title( state[ 1 ] ) } : null;
+	}
+
+	document.addEventListener( 'change', function ( e ) {
+		var pocket = e.isTrusted && e.target.closest && e.target.closest( '.gd2-pocket' );
+		var where = pocket && place();
+		if ( ! where ) { return; }
+		var choice = e.target.tagName === 'SELECT'
+			? ( e.target.value ? words( e.target.options[ e.target.selectedIndex ] ) : '' )
+			: ( e.target.checked ? words( e.target.closest( 'label' ) ) : '' );
+		if ( ! choice ) { return; }
+		window.gdTrack( 'filter_choice', { filter_name: words( pocket.querySelector( '.brxe-heading' ) ), filter_value: choice, city: where.city, state: where.state } );
+	}, true );
+
+	var opened = {};
+	document.addEventListener( 'click', function ( e ) {
+		if ( ! e.target.closest ) { return; }
+		var link = e.target.closest( '.dh-cg__table tbody th a' );
+		if ( link ) {
+			var row = link.closest( 'tr' );
+			window.gdTrack( 'comparison_click', {
+				trainer: words( link ),
+				rating: words( row.querySelector( '.dh-cg__rating' ) ),
+				services: [].map.call( row.querySelectorAll( 'td.is-yes' ), words ).join( ', ' ).slice( 0, 100 )
+			} );
+			return;
+		}
+		var summary = e.target.closest( '.dh-cg__faq summary' );
+		if ( summary && ! summary.parentNode.open ) {
+			var question = words( summary );
+			if ( opened[ question ] ) { return; }
+			opened[ question ] = true;
+			window.gdTrack( 'question_open', { question: question } );
+		}
+	}, true );
+} )();
