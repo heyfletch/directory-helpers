@@ -971,6 +971,12 @@ class Directory_Helpers {
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/city-prices/city-prices.php',
                 'class' => 'DH_City_Prices'
             ),
+            'city-guide' => array(
+                'name' => __('City Guide', 'directory-helpers'),
+                'description' => __('The rebuilt city page guide: trainers compared by service, who is certified, insured, or offers a free consultation, posted prices, the city\'s own law and park text, and links to the site\'s guides. Shows only on a private preview link.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/city-guide/city-guide.php',
+                'class' => 'DH_City_Guide'
+            ),
             'reports' => array(
                 'name' => __('Reports', 'directory-helpers'),
                 'description' => __('Serves the data reports pipeline bundle: report pages and frozen editions at /reports/, the statistics hub at /dog-training-statistics/, downloads, the framable chart route /reports/embed/, press page, JSON-LD and sitemap. Admin-only until a page is published and the dh_reports_public option is 1. WP-CLI: wp directory-helpers report-publish.', 'directory-helpers'),
