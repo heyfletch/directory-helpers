@@ -6,7 +6,7 @@
  * themselves. Each profile's posted prices live in the _dh_price_points post meta
  * (written by `wp directory-helpers city-prices import`); each city page's finished
  * numbers live in its _dh_city_prices post meta (written by `city-prices build`).
- * This class only renders: one table swap and one FAQ answer swap in the_content.
+ * This class only renders, in the_content: the price table, the heading above it, and one FAQ answer.
  *
  * Off until the dh_city_prices_on option is '1'; ?dh_cp_preview=<key> shows it early.
  *
@@ -104,7 +104,7 @@ class DH_City_Prices {
     }
 
     /**
-     * the_content: replace the one price table and the one price FAQ answer.
+     * the_content: replace the one price table, the heading above it, and the one price FAQ answer.
      */
     public function swap_prices($content) {
         if (get_post_type() !== 'city-listing' || !self::is_on()) {
@@ -128,6 +128,7 @@ class DH_City_Prices {
         if (!$count) {
             return $content;
         }
+        $content = self::swap_cost_heading($content, self::cost_heading($data, $city));
 
         $answer = $this->faq_answer($data, $city);
         if ($answer !== '') {
@@ -141,6 +142,35 @@ class DH_City_Prices {
             );
         }
         return $content;
+    }
+
+    /**
+     * Cost heading that names whose prices the table shows, e.g. "What Dog Training Costs in
+     * Leander: Real Prices From 3 Local Trainers".
+     */
+    public static function cost_heading($data, $city) {
+        $n = isset($data['local_n']) ? (int) $data['local_n'] : 0;
+        if ($n > 0) {
+            return sprintf('What Dog Training Costs in %s: Real Prices From %s', $city, $n === 1 ? '1 Local Trainer' : $n . ' Local Trainers');
+        }
+        $from = $data['scope'] === 'radius' ? 'Nearby Trainers' : 'Trainers ' . ucfirst($data['region_label']);
+        return sprintf('What Dog Training Costs Near %s: Real Prices From %s', $city, $from);
+    }
+
+    /**
+     * Put $heading in the last h2 to h4 before the price table, when that heading is about cost.
+     */
+    public static function swap_cost_heading($content, $heading) {
+        $table = strpos($content, '<div class="dh-city-prices">');
+        if ($table === false || !preg_match_all('/(<h([2-4])\b[^>]*>)(.*?)<\/h\2>/s', substr($content, 0, $table), $m, PREG_OFFSET_CAPTURE | PREG_SET_ORDER)) {
+            return $content;
+        }
+        $last = end($m);
+        $text = wp_strip_all_tags($last[3][0]);
+        if (!preg_match('/cost|pric|pay/i', $text) || strpos($text, '?') !== false) {
+            return $content;
+        }
+        return substr_replace($content, esc_html($heading), $last[3][1], strlen($last[3][0]));
     }
 
     private function table_html($data, $city) {

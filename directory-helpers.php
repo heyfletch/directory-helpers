@@ -961,7 +961,7 @@ class Directory_Helpers {
             ),
             'search-test' => array(
                 'name' => __('Search Test', 'directory-helpers'),
-                'description' => __('Search Plan test on half the cities (crc32 of salt and area slug): "Dog Training in [City], [ST]" city titles and headings, rating-led profile titles and trainer-only descriptions, and a "Comparing trainers?" profile-to-city line tracked as profile_to_city; Featured Placement profiles left out. Every city page drops "(Updated for YYYY)" from its cost heading. Nightly purge of about 1,000 changed pages. WP-CLI: wp directory-helpers search-test prepare|start|status|export|stop.', 'directory-helpers'),
+                'description' => __('What stays from the ended Search Plan title test: the "Dog Trainers in [City], [ST]" heading and no "(Updated for YYYY)" on every city page, and a "Comparing trainers?" profile-to-city line tracked as profile_to_city on every profile but Featured Placement ones. The saved salt still marks the former test profiles. WP-CLI: wp directory-helpers search-test end|status|export|purge-next.', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/search-test/search-test.php',
                 'class' => 'DH_Search_Test'
             ),

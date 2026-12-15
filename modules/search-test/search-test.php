@@ -2,18 +2,15 @@
 /**
  * Search Test Module
  *
- * The Goody Doggy Search Plan test (https://claude.ai/artifact/9SqcmACY6uQobSqq3oX6ZX).
- * Half the cities, picked by crc32(salt|area slug), are test cities. While the test runs:
- * - test city pages get the heading "Dog Training in [City], [ST]" (titles live in DH_SEO_Listing_Titles)
- * - test city profiles get rating-led titles and trainer-only descriptions (DH_SEO_Listing_Titles)
- * - Featured Placement profiles keep today's version
- * Every city page drops "(Updated for YYYY)" from its cost heading at display time (dh_cost_year_cleanup).
- * Separate from the test, every non-Featured profile gets a "Comparing trainers?" line after the
- * profile's own sections, linking to its city page.
- *
- * Nothing changes until `wp directory-helpers search-test start`. Once a salt is set, adding
- * ?dh_st_preview=<key> to any page shows it as it will look while the test runs, never cached.
- * Cached pages change as the nightly job purges about 1,000 changed pages a night.
+ * The Search Plan title test (https://claude.ai/artifact/9SqcmACY6uQobSqq3oX6ZX) ran on half the
+ * cities, picked by crc32(salt|area slug), from 2026-11-02 to 2026-12-15 and did not win. What
+ * stays, per the city page plan (https://claude.ai/artifact/8H2nzexSuybLhg7dh37zCA):
+ * - every city page gets the heading "Dog Trainers in [City], [ST]"
+ * - every city page drops "(Updated for YYYY)" from its headings at display time (dh_cost_year_cleanup)
+ * - non-Featured profiles of the former test cities get the "[Name] Reviews & Ratings - [City], [ST]"
+ *   title (DH_SEO_Listing_Titles), so the salt option must stay
+ * - every non-Featured profile gets a "Comparing trainers?" line after the profile's own sections,
+ *   linking to its city page
  *
  * @package Directory_Helpers
  */
@@ -27,18 +24,11 @@ if (!defined('ABSPATH')) {
  */
 class DH_Search_Test {
 
-    const OPTION             = 'dh_search_test';       // array: status (on|off), salt, started (Y-m-d)
+    const OPTION             = 'dh_search_test';       // array: status (ended), salt, started, stopped (Y-m-d)
     const CLEANUP_OPTION     = 'dh_cost_year_cleanup'; // '1' strips "(Updated for YYYY)" from city pages
     const QUEUE_OPTION       = 'dh_search_test_queue'; // array: mode, ids, pos, built
-    const PREVIEW_PARAM      = 'dh_st_preview';
-    const CRON_HOOK          = 'dh_search_test_nightly';
     const CITY_H1_ID         = 'kgojdx'; // H1 on the Cities - Field Kit template (143327)
     const PROFILE_SECTION_ID = 'kyyxrz'; // Profile Section on the Profiles - Field Kit template (143319)
-
-    /**
-     * @var bool|null
-     */
-    private static $preview = null;
 
     /**
      * Constructor
@@ -48,44 +38,6 @@ class DH_Search_Test {
         add_filter('bricks/frontend/render_element', array($this, 'append_city_link'), 10, 2);
         add_action('wp_head', array($this, 'print_city_link_style'));
         add_filter('the_content', array($this, 'strip_cost_year'), 20);
-        add_action('template_redirect', array($this, 'no_cache_preview'), 0);
-        add_action(self::CRON_HOOK, array($this, 'run_nightly'));
-    }
-
-    /**
-     * True while the test runs, or on a valid preview request.
-     *
-     * @return bool
-     */
-    public static function is_running() {
-        $opt = get_option(self::OPTION, array());
-        if (!empty($opt['salt']) && isset($opt['status']) && $opt['status'] === 'on') {
-            return true;
-        }
-        return self::is_preview();
-    }
-
-    /**
-     * True when the request carries the preview key.
-     *
-     * @return bool
-     */
-    public static function is_preview() {
-        if (self::$preview === null) {
-            $given = isset($_GET[self::PREVIEW_PARAM]) ? sanitize_text_field(wp_unslash($_GET[self::PREVIEW_PARAM])) : '';
-            $opt   = get_option(self::OPTION, array());
-            self::$preview = $given !== '' && !empty($opt['salt']) && hash_equals(self::preview_key(), $given);
-        }
-        return self::$preview;
-    }
-
-    /**
-     * The preview query value.
-     *
-     * @return string
-     */
-    public static function preview_key() {
-        return substr(wp_hash('dh_search_test_preview'), 0, 16);
     }
 
     /**
@@ -131,25 +83,18 @@ class DH_Search_Test {
     }
 
     /**
-     * Whether a city-listing or profile shows the test version.
+     * Whether a profile was in the test: non-Featured, with its primary area in a test city.
      *
-     * @param int|WP_Post $post
+     * @param WP_Post $post
      * @return bool
      */
-    public static function is_test_page($post) {
-        $post = get_post($post);
-        if (!$post || !in_array($post->post_type, array('city-listing', 'profile'), true) || !self::is_running()) {
-            return false;
-        }
-        if ($post->post_type === 'profile' && self::is_featured($post->ID)) {
-            return false;
-        }
-        return self::group_for_area(self::area_slug($post)) === 'test';
+    public static function was_test_profile($post) {
+        return $post->post_type === 'profile' && !self::is_featured($post->ID) && self::group_for_area(self::area_slug($post)) === 'test';
     }
 
     /**
      * Whether a profile shows the "Comparing trainers?" line: every profile but Featured
-     * Placement profiles, whether or not the test runs.
+     * Placement profiles.
      *
      * @param int|WP_Post $post
      * @return bool
@@ -178,7 +123,7 @@ class DH_Search_Test {
     }
 
     /**
-     * Test city pages: heading "Dog Training in [City], [ST]".
+     * City pages: heading "Dog Trainers in [City], [ST]".
      *
      * @param array  $settings
      * @param object $element Bricks element instance
@@ -188,10 +133,7 @@ class DH_Search_Test {
         if (!isset($element->id) || $element->id !== self::CITY_H1_ID || !is_singular('city-listing')) {
             return $settings;
         }
-        $post = get_queried_object();
-        if (self::is_test_page($post)) {
-            $settings['text'] = 'Dog Training in ' . $post->post_title;
-        }
+        $settings['text'] = 'Dog Trainers in ' . get_queried_object()->post_title;
         return $settings;
     }
 
@@ -250,63 +192,9 @@ class DH_Search_Test {
      * @return string
      */
     public function strip_cost_year($content) {
-        if (get_post_type() !== 'city-listing' || (!get_option(self::CLEANUP_OPTION) && !self::is_preview())) {
+        if (get_post_type() !== 'city-listing' || !get_option(self::CLEANUP_OPTION)) {
             return $content;
         }
         return preg_replace('/\s*\(Updated for \d{4}\)/', '', $content);
-    }
-
-    /**
-     * Preview requests are never cached.
-     */
-    public function no_cache_preview() {
-        if (!self::is_preview()) {
-            return;
-        }
-        do_action('litespeed_control_set_nocache', 'search test preview');
-        if (!defined('DONOTCACHEPAGE')) {
-            define('DONOTCACHEPAGE', true);
-        }
-    }
-
-    /**
-     * WP-Cron, 2:00 AM Eastern: start tonight's purge as its own WP-CLI process, so the
-     * night's batch never holds the WP-Cron lock. WP-Cron here runs through `wp cron event run`;
-     * a web-triggered run does nothing, because web requests warm pages without waiting.
-     */
-    public function run_nightly() {
-        $queue = get_option(self::QUEUE_OPTION, array());
-        if (empty($queue['ids']) || (int) $queue['pos'] >= count($queue['ids'])) {
-            wp_clear_scheduled_hook(self::CRON_HOOK);
-            return;
-        }
-        if (!defined('WP_CLI') || !WP_CLI || !function_exists('exec')) {
-            return;
-        }
-        $wp = file_exists('/usr/local/bin/wp') ? '/usr/local/bin/wp' : trim((string) shell_exec('which wp 2>/dev/null'));
-        if (!$wp) {
-            return;
-        }
-        $log = (getenv('HOME') ? getenv('HOME') : sys_get_temp_dir()) . '/dh-search-test-purge.log';
-        exec(sprintf(
-            'cd %s && nohup %s %s directory-helpers search-test purge-night --path=%s >> %s 2>&1 &',
-            escapeshellarg(ABSPATH),
-            escapeshellarg(PHP_BINARY),
-            escapeshellarg($wp),
-            escapeshellarg(ABSPATH),
-            escapeshellarg($log)
-        ));
-    }
-
-    /**
-     * Schedule the nightly purge for the next 2:00 AM Eastern.
-     */
-    public static function schedule_nightly() {
-        wp_clear_scheduled_hook(self::CRON_HOOK);
-        $next = new DateTime('today 02:00', new DateTimeZone('America/New_York'));
-        if ($next->getTimestamp() <= time()) {
-            $next->modify('+1 day');
-        }
-        wp_schedule_event($next->getTimestamp(), 'daily', self::CRON_HOOK);
     }
 }
