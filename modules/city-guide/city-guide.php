@@ -235,12 +235,16 @@ class DH_City_Guide {
         $cost    = preg_match('/<div class="dh-city-prices">.*?<\/div>/s', $written, $m) ? $m[0] : '';
         $prices  = $cost === '' ? array() : json_decode((string) get_post_meta($post_id, DH_City_Prices::CITY_META, true), true);
 
-        // The sections after the sidebar ends use its space too; a long trainer table clears it sooner.
-        $wide = min(count($trainers), self::COMPARE_MAX) + count($near) >= 8 ? 'dh-cg--wide-cost' : 'dh-cg--wide-local';
+        $compare = $this->compare($trainers, $near, $city);
+        $facts   = $this->facts(array_merge($trainers, $near), $near ? 'in and Near ' . $city : 'in ' . $city);
+        // Sections that start below the sidebar's end use its space too. Heights are the measured
+        // desktop ones: the sidebar with and without its video, and the two sections beside it.
+        $beside = 178 + 82 * min(count($trainers), self::COMPARE_MAX) + 95 * count($near) + ($facts === '' ? 0 : 390);
+        $wide   = $beside > (get_post_meta($post_id, 'video_overview', true) ? 1160 : 700) ? 'dh-cg--wide-cost' : 'dh-cg--wide-local';
 
         return '<div class="dh-cg ' . $wide . '">'
-            . $this->compare($trainers, $near, $city)
-            . $this->facts(array_merge($trainers, $near), $near ? 'in and Near ' . $city : 'in ' . $city)
+            . $compare
+            . $facts
             . ($cost === '' ? '' : '<div id="cost" class="dh-cg__sec is-cost"><div class="dh-cg__cost"><h2>' . esc_html(DH_City_Prices::cost_heading($prices, $city)) . '</h2>' . $cost . '</div></div>')
             . $this->local($written, $city, array($ad, (string) array_shift($photos)))
             . $this->guides()
@@ -413,12 +417,13 @@ class DH_City_Guide {
             if ($text === '') {
                 continue;
             }
-            $text = preg_replace('/^<p>(?!\s*<strong>).*?<\/p>\s*(?=<p>\s*<strong>|<ul>\s*<li>\s*<strong>)/s', '', $text);
-            $text = preg_replace('/^<p>(?:These|The following)\b[^<]*<\/p>\s*(?=\S)/', '', $text);
+            // The opening line goes when it only introduces the section, and stays when it states a rule.
+            $states = 'unincorporated|\bdogs? must\b|requires? (?:all )?dogs\b|dogs (?:are|be) required|-foot|\bfeet\b|\bon (?:a )?leash\b|leashed|restrained';
+            $open   = '/^<p>(?!\s*<strong>)(?:(?!<\/p>' . ($i === 0 ? '|' . $states : '') . ').)*<\/p>\s*';
+            $text   = preg_replace($open . '(?=' . ($i === 0 ? '<p>' : '<p>\s*<strong>') . '|<ul>\s*<li>\s*<strong>)/is', '', $text);
+            $text   = preg_replace('/^<p>(?:These|The following)\b[^<]*<\/p>\s*(?=\S)/', '', $text);
             if ($i === 0) {
-                // The opening line goes when it only says that rules exist, and stays when it states one.
-                $states = 'unincorporated|\bdogs? must\b|requires? (?:all )?dogs\b|dogs (?:are|be) required|-foot|\bfeet\b|\bon (?:a )?leash\b|leashed|restrained';
-                $text   = self::label_rules(preg_replace('/^<p>(?!\s*<strong>)(?:(?!<\/p>|' . $states . ').)*<\/p>\s*(?=<p>)/is', '', $text));
+                $text = self::label_rules($text);
             }
             $html .= '<div class="dh-cg__sec is-local"><div class="dh-cg__local"><h2>' . esc_html($s[1]) . '</h2><div class="' . ($beside[$i] !== '' ? 'dh-cg__beside' : 'dh-cg__cols') . '"><div>' . $text . '</div>' . $beside[$i] . '</div></div></div>';
         }
