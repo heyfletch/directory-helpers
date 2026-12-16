@@ -4,8 +4,10 @@
 .dh-lo::after{bottom:7px}
 .dh-lo p{margin:0}
 .dh-lo__wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:center;width:min(1120px,100% - 2*var(--gd-gutter,1.25rem));margin-inline:auto}
-.brx-body .dh-lo .dh-lo__title{margin:0;font:800 clamp(1.6rem,8.4vw,3rem)/1.05 var(--gd-font-display,"Bricolage Grotesque",Lexend,sans-serif);letter-spacing:-.02em;color:inherit}
+.brx-body .dh-lo .dh-lo__title{margin:0;font:800 clamp(2rem,10vw,3.5rem)/1.05 var(--gd-font-display,"Bricolage Grotesque",Lexend,sans-serif);letter-spacing:-.02em;color:inherit}
 .dh-lo__title span{display:block}
+.brx-body .dh-lo .dh-lo__free{display:flex;align-items:center;gap:.5rem;width:fit-content;margin-bottom:1.25rem;padding:.5rem 1rem .5rem .5rem;border-radius:999px;background:#fff;font-size:1.0625rem;font-weight:500;line-height:1.2}
+.dh-lo__free svg{flex:none}
 .brx-body .dh-lo .dh-lo__sub{margin-top:1.25rem;font-size:1.1875rem;font-weight:400;line-height:1.55}
 .dh-lo__go{display:inline-grid;justify-items:center;margin-top:1.75rem}
 .brx-body .dh-lo a.dh-lo__btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;margin-bottom:3px;padding:.9em 1.8em;border-radius:999px;background:var(--gd-blue,#0572bd);color:#fff;font:600 1.1875rem/1.1 var(--gd-font-body,Lexend,sans-serif);text-decoration:none;box-shadow:0 3px 0 var(--gd-blue-deep,#034c7c);transition:transform .16s,box-shadow .16s,background-color .16s}

@@ -33,10 +33,11 @@ class DH_Listing_Offer {
 <section class="dh-lo" aria-labelledby="dh-lo-title">
   <div class="dh-lo__wrap">
     <div class="dh-lo__said">
-      <h2 class="dh-lo__title" id="dh-lo-title"><span>Your listing is coming.</span> <span>Put it on top.</span></h2>
-      <p class="dh-lo__sub">Featured Placement is the paid top spot on your city page, above the free listings, where dog owners start looking.</p>
+      <p class="dh-lo__free"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0b7545"/><path d="M6.5 12.5l3.6 3.6 7.4-7.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Your free listing is on its way.</p>
+      <h2 class="dh-lo__title" id="dh-lo-title"><span>Add the top spot.</span> <span>Get seen first.</span></h2>
+      <p class="dh-lo__sub">Featured Placement is an optional paid top spot on your city page, above the free listings, where dog owners start looking.</p>
       <div class="dh-lo__go">
-        <a class="dh-lo__btn" href="<?php echo esc_url( home_url( '/grow-your-business/' ) ); ?>" data-gd-track="get-listed-offer">Put Me on Top</a>
+        <a class="dh-lo__btn" href="<?php echo esc_url( home_url( '/grow-your-business/' ) ); ?>" data-gd-track="get-listed-offer">See the Top Spot</a>
         <p class="dh-lo__price"><span>From $19 a month.</span> <span>No setup fee. Cancel any time.</span></p>
       </div>
     </div>
