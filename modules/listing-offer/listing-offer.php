@@ -37,7 +37,7 @@ class DH_Listing_Offer {
       <p class="dh-lo__sub">Featured Placement is the paid top spot on your city page, above the free listings, where dog owners start looking.</p>
       <div class="dh-lo__go">
         <a class="dh-lo__btn" href="<?php echo esc_url( home_url( '/grow-your-business/' ) ); ?>" data-gd-track="get-listed-offer">Put Me on Top</a>
-        <p class="dh-lo__price">From $19 a month. No setup fee. Cancel any time.</p>
+        <p class="dh-lo__price"><span>From $19 a month.</span> <span>No setup fee. Cancel any time.</span></p>
       </div>
     </div>
     <div class="dh-lo__page" aria-hidden="true">
