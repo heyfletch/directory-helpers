@@ -1006,6 +1006,12 @@ class Directory_Helpers {
                 'description' => __('The /guides/ page from one shortcode, [dh_guides_hub]: a jump tab per dog, the course sign-up form, each dog\'s guides in reading order, calculators and costs, and the sponsor cards. The Chewy card text is the dh_guides_hub_chewy option (head, line, button, url).', 'directory-helpers'),
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/guides-hub/guides-hub.php',
                 'class' => 'DH_Guides_Hub'
+            ),
+            'listing-offer' => array(
+                'name' => __('Listing Offer', 'directory-helpers'),
+                'description' => __('Featured Placement offer on the thank-you page for trainers who just sent the free Get Listed form (Fluent Form 7 redirects with ?from=get-listed). Nobody else sees it.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/listing-offer/listing-offer.php',
+                'class' => 'DH_Listing_Offer'
             )
             // Add more modules here as needed
         );
