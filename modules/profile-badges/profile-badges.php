@@ -496,6 +496,9 @@ class DH_Profile_Badges {
             wp_cache_set($cache_key, $svg, 'dh_badges', $this->cache_ttl);
         }
         
+        // LiteSpeed would otherwise keep the image 30 days, past any rename or rank change.
+        do_action('litespeed_control_set_ttl', $this->http_cache_ttl);
+
         // Serve SVG with appropriate headers
         header('Content-Type: image/svg+xml');
         header('Cache-Control: public, max-age=' . $this->http_cache_ttl);
