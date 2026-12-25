@@ -166,18 +166,9 @@ class DH_OR_Messages {
     /** Where trainers write with questions. */
     const JOE_EMAIL = 'joe@goodydoggy.com';
 
-    /** Joe's photo, next to his name in every signature. */
-    public static function photo_url() {
-        $base = defined( 'DIRECTORY_HELPERS_URL' ) ? DIRECTORY_HELPERS_URL : 'https://goodydoggy.com/wp-content/plugins/directory-helpers/';
-        return preg_replace( '#^http://#', 'https://', $base ) . 'modules/owner-requests/assets/email-joe.jpg';
-    }
-
-    /** Joe's sign-off with his photo, used in every email he signs. */
+    /** Joe's sign-off, used in every email he signs. No photo: Joe wants just his name. */
     private static function signature_html() {
-        $sig = '<p style="margin:0;">Joe Fletcher<br><span style="color:#5a6a7b;">Owner, Goody Doggy</span><br><span style="font-size:15px;">Questions? <a href="mailto:' . self::h( self::JOE_EMAIL ) . '" style="color:#0572bd;font-weight:bold;">Email Joe</a></span></p>';
-        return '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-            . '<td style="padding:0 14px 0 0;vertical-align:middle;"><img src="' . self::h( self::photo_url() ) . '" width="56" height="56" alt="Joe Fletcher" style="display:block;border:0;width:56px;height:56px;border-radius:28px;"></td>'
-            . '<td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1b2b3a;">' . $sig . '</td></tr></table>';
+        return '<p style="margin:0;">- Joe<br><span style="font-size:15px;">Questions? <a href="mailto:' . self::h( self::JOE_EMAIL ) . '" style="color:#0572bd;font-weight:bold;">Email Joe</a></span></p>';
     }
 
     /** Footer of every trainer email: how requests work, unsubscribe, why they got it, postal address. */
@@ -199,7 +190,7 @@ class DH_OR_Messages {
         $last    = array_pop( $labels );
         $ask     = 'If you have a second, tap ' . implode( ', ', $labels ) . ', or ' . $last . ' on the request page. It helps us send you better matches.';
         $text    = 'Hi ' . $d['trainer_name'] . ",\n\n" . $lead . "\n\nOpen the request:\n" . $d['open_url'] . "\n\n" . $ask . "\n\n"
-            . "Joe Fletcher\nOwner, Goody Doggy\nQuestions? Email Joe: " . self::JOE_EMAIL . "\n\n"
+            . "- Joe\nQuestions? Email Joe: " . self::JOE_EMAIL . "\n\n"
             . "--\nHow dog owner requests for trainers work: " . self::TRAINER_INFO_URL . "\n"
             . 'Unsubscribe from these dog training requests: ' . $d['optout_url'] . "\n"
             . "You got this because your business is listed on Goody Doggy and a dog owner asked for a trainer.\n" . $d['postal'] . "\n";
@@ -314,7 +305,7 @@ class DH_OR_Messages {
         if ( '' !== $total ) {
             $text .= $total . "\n\n";
         }
-        $text .= "Joe Fletcher\nOwner, Goody Doggy\n" . $questions . "\n\n";
+        $text .= "- Joe\n" . $questions . "\n\n";
         if ( $offer ) {
             $text .= $offer_head . "\n" . $offer_body . "\n" . $offer_btn . ': ' . self::FEATURED_LINK . "\n\n";
         }
@@ -458,7 +449,7 @@ class DH_OR_Messages {
             $text .= '- ' . $t['name'] . ( $t['city'] ? ' (' . $t['city'] . ')' : '' ) . "\n";
         }
         $text .= "\n" . $ask . "\n\nAnswer in one tap:\n" . $d['answer_url'] . "\n\n"
-            . "Joe Fletcher\nOwner, Goody Doggy\nQuestions? Email Joe: " . self::JOE_EMAIL . "\n\n--\n" . $why . "\n" . $d['postal'] . "\n";
+            . "- Joe\nQuestions? Email Joe: " . self::JOE_EMAIL . "\n\n--\n" . $why . "\n" . $d['postal'] . "\n";
 
         $p    = '<p style="margin:0 0 14px 0;">';
         $body = $p . 'Hi ' . self::h( $d['first_name'] ) . ',</p><p style="margin:0 0 8px 0;">' . self::h( $lead ) . '</p><ul style="margin:0 0 14px 0;padding-left:20px;">';

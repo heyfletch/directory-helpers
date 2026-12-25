@@ -495,8 +495,8 @@ $total_msg = DH_OR_Messages::trainer_notice( array(
 ) );
 check_true( 'later email shows the running total', false !== strpos( $total_msg['text'], 'Goody Doggy has sent you 4 leads for dog training clients this year.' ) && false !== strpos( $total_msg['html'], 'Goody Doggy has sent you 4 leads for dog training clients this year.' ) );
 check_true( 'first email has no running total', false === strpos( $trainer_msg['text'], 'clients this year' ) );
-check_true( 'first email has Joe\'s photo by his name', false !== strpos( $trainer_msg['html'], 'email-joe.jpg' ) );
-check_true( 'later email signature has the photo', false !== strpos( $total_msg['html'], 'email-joe.jpg' ) );
+check_true( 'first email is signed Joe with no photo', false !== strpos( $trainer_msg['html'], '- Joe<br>' ) && false === strpos( $trainer_msg['html'], 'email-joe.jpg' ) );
+check_true( 'later email is signed Joe with no photo', false !== strpos( $total_msg['html'], '- Joe<br>' ) && false === strpos( $total_msg['html'], 'email-joe.jpg' ) );
 check_true( 'unsubscribe label in the footer', false !== strpos( $total_msg['html'], 'Unsubscribe from these dog training requests</a>' ) && false === strpos( $total_msg['html'], 'Stop requests like this' ) );
 require_once $inc . 'class-or-flow.php';
 check( 'outcome buttons in order', array_values( DH_OR_Flow::OUTCOMES ), array( 'I contacted the dog owner', 'Booked as a client', 'The dog owner didn\'t reply', 'Not a good fit' ) );
@@ -504,7 +504,7 @@ $ci = DH_OR_Messages::trainer_checkin( array( 'trainer_name' => 'The Polite Dog'
 check( 'check-in subject', $ci['subject'], 'Did you reach the dog owner near Bethesda?' );
 check_true( 'check-in lead is the approved wording', false !== strpos( $ci['text'], 'Last week a dog owner near Bethesda asked Goody Doggy for training help, and we sent you their request. Did you get a chance to reach them?' ) );
 check_true( 'check-in lists the four outcomes', false !== strpos( $ci['text'], "If you have a second, tap I contacted the dog owner, Booked as a client, The dog owner didn't reply, or Not a good fit on the request page. It helps us send you better matches." ) );
-check_true( 'check-in has the photo, button and unsubscribe', false !== strpos( $ci['html'], 'email-joe.jpg' ) && false !== strpos( $ci['html'], 'Open the request' ) && false !== strpos( $ci['html'], 'Unsubscribe from these dog training requests</a>' ) );
+check_true( 'check-in has the button, no photo and unsubscribe', false === strpos( $ci['html'], 'email-joe.jpg' ) && false !== strpos( $ci['html'], 'Open the request' ) && false !== strpos( $ci['html'], 'Unsubscribe from these dog training requests</a>' ) );
 check_true( 'every email has the Questions? Email Joe link', false !== strpos( $trainer_msg['html'], 'mailto:joe@goodydoggy.com' ) && false !== strpos( $total_msg['html'], 'mailto:joe@goodydoggy.com' ) && false !== strpos( $total_msg['text'], 'Questions? Email Joe: joe@goodydoggy.com' ) );
 check_true( 'offer button carries the tracking tag', false !== strpos( $trainer_msg['html'], 'featured-checkout/?utm_source=request-email&amp;utm_medium=email&amp;utm_campaign=learning-mode' ) && false !== strpos( $trainer_msg['text'], 'featured-checkout/?utm_source=request-email&utm_medium=email&utm_campaign=learning-mode' ) );
 check_true( 'footer names the requests page by its title', false !== strpos( $trainer_msg['html'], 'How dog owner requests for trainers work' ) );
@@ -536,7 +536,7 @@ $ha = DH_OR_Messages::owner_hire_ask( array( 'first_name' => 'Jo', 'where' => 'n
 check( 'hire ask subject', $ha['subject'], 'Did you hire a dog trainer?' );
 check_true( 'hire ask names the place and every trainer', false !== strpos( $ha['text'], 'Two weeks ago you asked for dog training help near Bethesda, and we sent your request to:' ) && false !== strpos( $ha['text'], '- Rockville K9 (Rockville, Maryland)' ) && false !== strpos( $ha['text'], "- Sit Happens\n" ) );
 check_true( 'hire ask asks about them all', false !== strpos( $ha['text'], 'Did you hire one of them?' ) );
-check_true( 'hire ask has the button, photo and postal address', false !== strpos( $ha['html'], 'Answer in one tap' ) && false !== strpos( $ha['html'], 'https://example.test/h/x/' ) && false !== strpos( $ha['html'], 'email-joe.jpg' ) && false !== strpos( $ha['html'], 'asked for a dog trainer on Goody Doggy.<br>P' ) );
+check_true( 'hire ask has the button and postal address, no photo', false !== strpos( $ha['html'], 'Answer in one tap' ) && false !== strpos( $ha['html'], 'https://example.test/h/x/' ) && false === strpos( $ha['html'], 'email-joe.jpg' ) && false !== strpos( $ha['html'], 'asked for a dog trainer on Goody Doggy.<br>P' ) );
 $ha1 = DH_OR_Messages::owner_hire_ask( array( 'first_name' => 'Jo', 'where' => 'near Bethesda', 'trainers' => array( $three[0] ), 'answer_url' => 'https://example.test/h/x/', 'postal' => 'P' ) );
 check_true( 'hire ask with one trainer names them', false !== strpos( $ha1['text'], 'Did you hire The Polite Dog?' ) );
 check( 'hire answers besides a trainer', array_values( DH_OR_Flow::HIRE_OTHER ), array( 'A different trainer', 'No one yet' ) );
