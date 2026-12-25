@@ -449,7 +449,7 @@ class DH_Profile_Rankings {
         $scores = $sorted_scores;
 
         // OPTIMIZATION: Bulk update all ranks in single query
-        $this->bulk_update_ranks($scores, $rank_field);
+        $this->bulk_update_ranks($scores, $rank_field, 'area' === $taxonomy ? (int) $term->term_id : 0);
     }
 
     /**
@@ -538,11 +538,15 @@ class DH_Profile_Rankings {
     /**
      * Bulk update all rank values in minimal queries
      */
-    private function bulk_update_ranks($scores, $rank_field) {
+    private function bulk_update_ranks($scores, $rank_field, $area_term_id = 0) {
         global $wpdb;
 
         // Prepare bulk delete and insert queries
-        $profile_ids = array_keys($scores);
+        $profile_ids = self::writable_ids(array_keys($scores), $area_term_id);
+        if (empty($profile_ids)) {
+            return;
+        }
+        $writable = array_flip($profile_ids);
         $profile_id_placeholders = implode(',', array_fill(0, count($profile_ids), '%d'));
 
         // Read current values first so only profiles that actually move get invalidated
@@ -570,8 +574,10 @@ class DH_Profile_Rankings {
             // A profile with no rating is "not yet rated" (99999) and takes no
             // position in the numbered list, whether or not it is Featured.
             $rank_value = ($data['score'] < 0) ? 99999 : $rank;
-            $insert_data[] = "({$profile_id}, '" . esc_sql($rank_field) . "', {$rank_value})";
-            $new_ranks[$profile_id] = $rank_value;
+            if (isset($writable[$profile_id])) {
+                $insert_data[] = "({$profile_id}, '" . esc_sql($rank_field) . "', {$rank_value})";
+                $new_ranks[$profile_id] = $rank_value;
+            }
 
             if ($data['score'] >= 0) {
                 $rank++;
@@ -636,6 +642,27 @@ class DH_Profile_Rankings {
     }
 
     /**
+     * The profiles in a city pool whose stored city_rank this pool may write.
+     *
+     * city_rank is one value per profile and means its rank in its PRIMARY city. A
+     * profile on several city pages is in several pools, so without this the last pool
+     * recalculated overwrote its home-city rank and its badge.
+     *
+     * @param int[] $profile_ids  Pool of profile IDs.
+     * @param int   $area_term_id City the pool belongs to; 0 = no filter (state pools).
+     * @return int[]
+     */
+    private static function writable_ids(array $profile_ids, $area_term_id) {
+        if (!$area_term_id) {
+            return $profile_ids;
+        }
+        return array_values(array_filter($profile_ids, function ($pid) use ($area_term_id) {
+            $primary = DH_Taxonomy_Helpers::get_primary_area_term($pid);
+            return !$primary || (int) $primary->term_id === (int) $area_term_id;
+        }));
+    }
+
+    /**
      * Recalculate and write ranks for one pool of profiles (one city or one state).
      *
      * THE single rank-writing engine for every CLI path (settled 2026-08-28):
@@ -646,9 +673,11 @@ class DH_Profile_Rankings {
      *
      * @param int[]  $profile_ids Pool of published profile IDs.
      * @param string $rank_field  'city_rank' or 'state_rank'.
+     * @param int    $area_term_id City the pool belongs to; required for 'city_rank' so a
+     *                             profile on several city pages keeps its home-city rank.
      * @return int[] Profile IDs whose rank value changed.
      */
-    public static function recalc_pool(array $profile_ids, $rank_field) {
+    public static function recalc_pool(array $profile_ids, $rank_field, $area_term_id = 0) {
         global $wpdb;
 
         if (empty($profile_ids)) {
@@ -717,8 +746,13 @@ class DH_Profile_Rankings {
             $pids, SORT_ASC, SORT_NUMERIC
         );
 
+        $writable = self::writable_ids($pids, $area_term_id);
+        if (empty($writable)) {
+            return array();
+        }
         $rank_field_esc = esc_sql($rank_field);
-        $id_string      = implode(',', $pids);
+        $id_string      = implode(',', $writable);
+        $writable       = array_flip($writable);
 
         // Read current values first so only profiles that actually move get invalidated.
         $old_ranks = $wpdb->get_results("
@@ -740,8 +774,10 @@ class DH_Profile_Rankings {
         $rank        = 1;
         foreach ($pids as $pid) {
             $rank_value          = ($scores[$pid]['score'] < 0) ? 99999 : $rank;
-            $insert_data[]       = "({$pid}, '{$rank_field_esc}', {$rank_value})";
-            $new_ranks[$pid]     = $rank_value;
+            if (isset($writable[$pid])) {
+                $insert_data[]   = "({$pid}, '{$rank_field_esc}', {$rank_value})";
+                $new_ranks[$pid] = $rank_value;
+            }
             if ($scores[$pid]['score'] >= 0) {
                 $rank++;
             }

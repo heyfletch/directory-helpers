@@ -154,7 +154,7 @@ class DH_Record_Restriction_Command extends WP_CLI_Command {
         foreach ( $area_terms as $term ) {
             $pool = DH_Apply_Ratings_Command::city_pool( $term->term_id );
             if ( ! empty( $pool ) ) {
-                $moved += count( DH_Profile_Rankings::recalc_pool( $pool, 'city_rank' ) );
+                $moved += count( DH_Profile_Rankings::recalc_pool( $pool, 'city_rank', $term->term_id ) );
             }
         }
         foreach ( $state_terms as $term ) {

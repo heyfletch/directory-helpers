@@ -740,7 +740,7 @@ class DH_Featured_Billing {
 				INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy = 'area' AND tt.term_id = %d
 				WHERE p.post_type = 'profile' AND p.post_status = 'publish'", $term_id ) );
 			if ( $pool ) {
-				DH_Profile_Rankings::recalc_pool( $pool, 'city_rank' );
+				DH_Profile_Rankings::recalc_pool( $pool, 'city_rank', $term_id );
 			}
 			$listing = $this->city_listing_id( $term_id );
 			if ( $listing ) {

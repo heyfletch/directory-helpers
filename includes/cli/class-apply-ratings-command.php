@@ -371,7 +371,7 @@ class DH_Apply_Ratings_Command extends WP_CLI_Command {
             if ( empty( $pool ) ) {
                 continue;
             }
-            $changed = DH_Profile_Rankings::recalc_pool( $pool, 'city_rank' );
+            $changed = DH_Profile_Rankings::recalc_pool( $pool, 'city_rank', $term->term_id );
             foreach ( $changed as $pid ) {
                 $rank_changed[ $pid ] = true;
             }

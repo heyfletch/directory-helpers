@@ -248,7 +248,7 @@ class DH_Update_Rankings_For_Profile_Command extends WP_CLI_Command {
 
         WP_CLI::line( "  " . count( $profile_ids ) . " profiles in pool" );
 
-        DH_Profile_Rankings::recalc_pool( $profile_ids, 'city_rank' );
+        DH_Profile_Rankings::recalc_pool( $profile_ids, 'city_rank', $area_term->term_id );
     }
 
     // ─────────────────────────────────────────────────────────────────────────

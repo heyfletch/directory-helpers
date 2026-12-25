@@ -933,7 +933,7 @@ class DH_UGC_Update_Requests {
 
         foreach ( $area_terms as $t ) {
             $pool = DH_Apply_Ratings_Command::city_pool( $t->term_id );
-            if ( $pool ) { DH_Profile_Rankings::recalc_pool( $pool, 'city_rank' ); }
+            if ( $pool ) { DH_Profile_Rankings::recalc_pool( $pool, 'city_rank', $t->term_id ); }
         }
         foreach ( $state_terms as $t ) {
             $pool = DH_Apply_Ratings_Command::state_pool( $t->term_id );
