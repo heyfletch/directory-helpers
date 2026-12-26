@@ -229,8 +229,10 @@ class DH_Geocode_Area_Terms_Command extends WP_CLI_Command {
      * Get coordinates from Nominatim API
      */
     private function get_coordinates_from_nominatim( $city, $state ) {
+        // Ask for several matches: the first is often the county of the same name (Warren, OH was once
+        // placed in Warren County, 218 miles from the city).
         $query = urlencode( $city . ', ' . $state . ', USA' );
-        $url = "https://nominatim.openstreetmap.org/search?q={$query}&format=json&limit=1&countrycodes=us";
+        $url = "https://nominatim.openstreetmap.org/search?q={$query}&format=jsonv2&limit=10&countrycodes=us&addressdetails=1";
         
         // Set user agent as required by Nominatim
         $args = array(
@@ -255,7 +257,11 @@ class DH_Geocode_Area_Terms_Command extends WP_CLI_Command {
             return false;
         }
         
-        $result = $data[0];
+        $result = self::pick_place( $data, $state );
+        if ( ! $result ) {
+            WP_CLI::debug( "Only counties or other states found for: {$city}, {$state}" );
+            return false;
+        }
         
         if ( ! isset( $result['lat'] ) || ! isset( $result['lon'] ) ) {
             WP_CLI::debug( "Invalid response format" );
@@ -266,6 +272,24 @@ class DH_Geocode_Area_Terms_Command extends WP_CLI_Command {
             'lat' => floatval( $result['lat'] ),
             'lon' => floatval( $result['lon'] )
         );
+    }
+
+    /**
+     * First match that is a town in the right state, never a county.
+     *
+     * @param array  $data  Nominatim jsonv2 results with addressdetails
+     * @param string $state Two-letter state code
+     * @return array|null
+     */
+    public static function pick_place( $data, $state ) {
+        $towns = array( 'city', 'town', 'village', 'hamlet', 'suburb', 'borough', 'neighbourhood', 'quarter', 'locality', 'municipality', 'township' );
+        foreach ( $data as $row ) {
+            $in = isset( $row['address']['ISO3166-2-lvl4'] ) ? $row['address']['ISO3166-2-lvl4'] : '';
+            if ( in_array( isset( $row['addresstype'] ) ? $row['addresstype'] : '', $towns, true ) && 0 === strcasecmp( $in, 'US-' . $state ) ) {
+                return $row;
+            }
+        }
+        return null;
     }
 }
 
