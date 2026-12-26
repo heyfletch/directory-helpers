@@ -1030,6 +1030,13 @@ html.dh-fp-oneplan .dh-fp-allplans{display:inline-block}
 		);
 	}
 
+	/** Whether anyone but an admin or a bot ever opened this trainer's preview or its payment page. */
+	public static function preview_opened( $pid ) {
+		global $wpdb;
+		self::maybe_install();
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . self::table() . ' WHERE pid = %d LIMIT 1', (int) $pid ) );
+	}
+
 	/** One JSON-ready record for `issue`. */
 	public static function describe( $pid ) {
 		$pages   = self::pages( $pid );
@@ -1050,6 +1057,7 @@ html.dh-fp-oneplan .dh-fp-allplans{display:inline-block}
 			'urls'             => self::urls( $pid, $pages ),
 			'shot_selector'    => self::SHOT_SELECTOR,
 			'badge'            => self::badge( $pid, $pages ),
+			'preview_opened'   => self::preview_opened( $pid ),
 		);
 	}
 }
