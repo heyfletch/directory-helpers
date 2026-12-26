@@ -1256,7 +1256,7 @@ class DH_Featured_Billing {
 		}
 		$values = array(
 			'profile_id'    => (string) $pid,
-			'business_name' => get_the_title( $pid ),
+			'business_name' => html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ),
 			'website'       => (string) get_post_meta( $pid, 'url', true ),
 			'phone'         => (string) get_post_meta( $pid, 'phone', true ),
 		);
