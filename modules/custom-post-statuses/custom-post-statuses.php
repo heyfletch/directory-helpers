@@ -441,8 +441,7 @@ class DH_Custom_Post_Statuses {
                     error_log('CLOSED PROFILE REDIRECT: Profile "' . $post->post_title . '" (ID: ' . $post->ID . ', URL: ' . get_permalink($post) . ') -> ' . $redirect_to . ' | Referrer: ' . ($_SERVER['HTTP_REFERER'] ?? 'none') . ' | User-Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'none'));
                 }
                 
-                wp_redirect($redirect_to, 301);
-                exit;
+                $this->redirect_closed_profile($redirect_to, $post->ID);
             }
         }
         
@@ -461,8 +460,7 @@ class DH_Custom_Post_Statuses {
                     error_log('CLOSED PROFILE REDIRECT: Profile "' . $post->post_title . '" (ID: ' . $post->ID . ', URL: ' . get_permalink($post) . ') -> ' . $redirect_to . ' | Referrer: ' . ($_SERVER['HTTP_REFERER'] ?? 'none') . ' | User-Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'none'));
                 }
                 
-                wp_redirect($redirect_to, 301);
-                exit;
+                $this->redirect_closed_profile($redirect_to, $post->ID);
             }
         }
         
@@ -480,10 +478,22 @@ class DH_Custom_Post_Statuses {
                     error_log('CLOSED PROFILE REDIRECT: Profile "' . $post->post_title . '" (ID: ' . $post->ID . ', URL: ' . get_permalink($post) . ') -> ' . $redirect_to . ' | Referrer: ' . ($_SERVER['HTTP_REFERER'] ?? 'none') . ' | User-Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'none'));
                 }
                 
-                wp_redirect($redirect_to, 301);
-                exit;
+                $this->redirect_closed_profile($redirect_to, $post->ID);
             }
         }
+    }
+    
+    /**
+     * Send a closed profile's address to its city page.
+     * LiteSpeed serves a purged page's old copy until a cacheable response replaces it, so the redirect has to be
+     * cacheable or visitors keep getting the closed profile. The post tag clears it when the profile is published again.
+     */
+    private function redirect_closed_profile($redirect_to, $post_id) {
+        do_action('litespeed_control_force_cacheable', 'closed profile redirect');
+        do_action('litespeed_control_set_ttl', DAY_IN_SECONDS);
+        do_action('litespeed_tag_add', 'Po.' . (int) $post_id);
+        wp_redirect($redirect_to, 301);
+        exit;
     }
     
     /**
@@ -578,8 +588,7 @@ class DH_Custom_Post_Statuses {
                     error_log('CLOSED PROFILE REDIRECT (404, cached): Profile "' . $cached['title'] . '" (ID: ' . $cached['id'] . ') -> ' . $redirect_to . ' | Referrer: ' . ($_SERVER['HTTP_REFERER'] ?? 'none') . ' | User-Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'none'));
                 }
                 
-                wp_redirect($redirect_to, 301);
-                exit;
+                $this->redirect_closed_profile($redirect_to, $cached['id']);
             }
             
             // Look for a closed profile with this slug
@@ -609,8 +618,7 @@ class DH_Custom_Post_Statuses {
                     error_log('CLOSED PROFILE REDIRECT (404): Profile "' . $post->post_title . '" (ID: ' . $post->ID . ', URL: ' . get_permalink($post) . ') -> ' . $redirect_to . ' | Referrer: ' . ($_SERVER['HTTP_REFERER'] ?? 'none') . ' | User-Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'none'));
                 }
                 
-                wp_redirect($redirect_to, 301);
-                exit;
+                $this->redirect_closed_profile($redirect_to, $post->ID);
             } else {
                 // No closed profile found, cache the negative result
                 set_transient($cache_key, 'not_found', HOUR_IN_SECONDS);
