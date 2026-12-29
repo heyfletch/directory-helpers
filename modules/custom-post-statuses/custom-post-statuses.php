@@ -45,7 +45,8 @@ class DH_Custom_Post_Statuses {
         add_action('pre_get_posts', array($this, 'handle_closed_status_query'));
         add_action('template_redirect', array($this, 'handle_closed_status_redirect'), 1);
         add_action('wp', array($this, 'handle_404_redirect_for_closed_profiles'));
-        add_filter('wp_redirect', array($this, 'cache_merged_profile_redirect'), PHP_INT_MAX, 2);
+        // First in line: LiteSpeed Cache's own wp_redirect filter marks the response as never cacheable.
+        add_filter('wp_redirect', array($this, 'cache_merged_profile_redirect'), PHP_INT_MIN, 2);
         
         // Clear cache when profile status changes
         add_action('transition_post_status', array($this, 'clear_closed_profile_cache'), 10, 3);
