@@ -487,12 +487,14 @@ class DH_Custom_Post_Statuses {
      * Send a closed profile's address to its city page.
      * LiteSpeed serves a purged page's old copy until a cacheable response replaces it, so the redirect has to be
      * cacheable or visitors keep getting the closed profile. The post tag clears it when the profile is published again.
+     * Sent without wp_redirect(), because LiteSpeed Cache 7.9.5 never caches a same-site redirect that goes through it.
      */
     private function redirect_closed_profile($redirect_to, $post_id) {
         do_action('litespeed_control_force_cacheable', 'closed profile redirect');
         do_action('litespeed_control_set_ttl', DAY_IN_SECONDS);
         do_action('litespeed_tag_add', 'Po.' . (int) $post_id);
-        wp_redirect($redirect_to, 301);
+        status_header(301);
+        header('Location: ' . wp_sanitize_redirect($redirect_to), true, 301);
         exit;
     }
     
