@@ -8,7 +8,7 @@
  *
  *   ?fp=<pid>-<key>   key = first 16 hex chars of wp_hash( 'dh_featured_preview|<pid>' )
  *
- * Works on four pages: the trainer's town page (city-listing of the primary area term), the
+ * Works on four pages: a town page (the trainer's own, or any other city-listing), the
  * home page, the trainer's state page (state-listing of the primary state term) and the profile.
  * On those pages, for this request only:
  *   - get_post_metadata answers `featured` = 500 for the profile, so every Featured check
@@ -201,6 +201,24 @@ class DH_Featured_Preview {
 		);
 	}
 
+	/** The same pages with another town page in place of the trainer's own, for a plan with several cities. */
+	private static function pages_for_town( $pages, $town_id ) {
+		if ( $town_id === $pages['town_id'] ) {
+			return $pages;
+		}
+		$terms = get_the_terms( $town_id, 'area' );
+		if ( ! $terms || is_wp_error( $terms ) ) {
+			return $pages;
+		}
+		$pages['term']    = $terms[0];
+		$pages['town']    = self::town_name( $terms[0] );
+		$pages['town_id'] = $town_id;
+		if ( preg_match( '/-([a-z]{2})$/', $terms[0]->slug, $m ) ) {
+			$pages['state_abbr'] = strtoupper( $m[1] );
+		}
+		return $pages;
+	}
+
 	/** Token-carrying urls (no v) for the four pages, the payment page and the unsubscribe link. */
 	public static function urls( $pid, $pages = null ) {
 		$pages = $pages ? $pages : self::pages( $pid );
@@ -255,8 +273,9 @@ class DH_Featured_Preview {
 			$ctx   = '';
 			if ( is_front_page() ) {
 				$ctx = 'home';
-			} elseif ( is_singular( 'city-listing' ) && $pages['town_id'] && $qid === $pages['town_id'] ) {
-				$ctx = 'town';
+			} elseif ( is_singular( 'city-listing' ) ) {
+				$pages = self::pages_for_town( $pages, $qid );
+				$ctx   = $pages['town_id'] === $qid ? 'town' : '';
 			} elseif ( is_singular( 'state-listing' ) && $pages['state_id'] && $qid === $pages['state_id'] ) {
 				$ctx = 'state';
 			} elseif ( is_singular( 'profile' ) && $qid === $pid ) {
