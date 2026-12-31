@@ -61,3 +61,6 @@
   color: var(--primary-hover);
   text-decoration: underline;
 }
+
+/* Town pages share this row with the nearby towns, which squeezed the town name into a circle on tablets. */
+.single-city-listing .gd2-crumbs ol.breadcrumbs li { white-space: nowrap; }
