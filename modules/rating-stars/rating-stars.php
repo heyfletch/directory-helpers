@@ -22,10 +22,10 @@ class DH_Rating_Stars {
 
     /** @param object $element Bricks element being rendered. */
     public function one_review($html, $element) {
-        if (!is_string($html) || strpos($html, '1 Reviews') === false || ($element->name ?? '') !== 'text-basic') {
+        if (!is_string($html) || stripos($html, '1 reviews') === false || ($element->name ?? '') !== 'text-basic') {
             return $html;
         }
-        return preg_replace('/(?<![\d,.])1 Reviews\b/', '1 Review', $html);
+        return preg_replace('/(?<![\d,.])(1 review)s\b/i', '$1', $html);
     }
 
     public function print_css() {
