@@ -1001,6 +1001,12 @@ class Directory_Helpers {
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/course-box/course-box.php',
                 'class' => 'DH_Course_Box'
             ),
+            'rating-stars' => array(
+                'name' => __('Rating Stars', 'directory-helpers'),
+                'description' => __('Fills the five stars on trainer cards and profiles to match the rating shown beside them. CSS only.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/rating-stars/rating-stars.php',
+                'class' => 'DH_Rating_Stars'
+            ),
             'guides-hub' => array(
                 'name' => __('Guides Hub', 'directory-helpers'),
                 'description' => __('The /guides/ page from one shortcode, [dh_guides_hub]: a jump tab per dog, the course sign-up form, each dog\'s guides in reading order, calculators and costs, and the sponsor cards. The Chewy card text is the dh_guides_hub_chewy option (head, line, button, url).', 'directory-helpers'),
