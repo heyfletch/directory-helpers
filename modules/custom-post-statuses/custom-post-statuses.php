@@ -576,6 +576,23 @@ class DH_Custom_Post_Statuses {
     }
     
     /**
+     * The state page, for a town that has no page of its own.
+     */
+    private function get_state_url_for_profile($post) {
+        $terms = wp_get_post_terms($post->ID, 'state', array('fields' => 'ids'));
+        if (empty($terms) || is_wp_error($terms)) {
+            return false;
+        }
+        $listing = get_posts(array(
+            'post_type' => 'state-listing',
+            'post_status' => 'publish',
+            'numberposts' => 1,
+            'tax_query' => array(array('taxonomy' => 'state', 'field' => 'term_id', 'terms' => $terms[0])),
+        ));
+        return !empty($listing) ? get_permalink($listing[0]) : false;
+    }
+    
+    /**
      * A business that does not train dogs is set private with `dh_not_trainer` = 1; its old address leads to the town's
      * list of trainers. Every other private profile keeps its 404.
      */
@@ -631,8 +648,9 @@ class DH_Custom_Post_Statuses {
             ));
             $post = !empty($posts) ? get_post($posts[0]) : null;
             $city_url = $post ? $this->get_city_url_for_profile($post) : false;
-            if ($post && $post->post_status === 'private' && (!$city_url || !$this->is_not_a_trainer($post->ID))) {
-                $post = null;
+            if ($post && $post->post_status === 'private') {
+                $city_url = $this->is_not_a_trainer($post->ID) ? ($city_url ?: $this->get_state_url_for_profile($post)) : false;
+                $post = $city_url ? $post : null;
             }
             
             if ($post) {

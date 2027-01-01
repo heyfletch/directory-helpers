@@ -215,14 +215,14 @@ class DH_Profile_Status_Notice {
 
         echo '<div class="dh-closed-notice" style="background:#fdecec;border-bottom:2px solid #d9534f;color:#7a1f1f;'
            . 'padding:12px 20px;text-align:center;font-size:15px;line-height:1.5;">'
-           . '<strong>' . esc_html(self::closed_note($post_id, $status)) . '</strong>'
+           . '<strong>' . wp_kses(self::closed_note($post_id, $status), array('a' => array('href' => array()))) . '</strong>'
            . $city_link
            . '</div>';
     }
 
     /**
      * What the closed banner says. `dh_closed_note` holds a sentence for the trainers the two standard ones are not
-     * true for, such as one whose own website says it stopped while Google still lists it.
+     * true for, such as one whose own website says it stopped while Google still lists it. It may carry a link.
      */
     private static function closed_note($post_id, $status) {
         $own = trim((string) get_post_meta($post_id, 'dh_closed_note', true));
