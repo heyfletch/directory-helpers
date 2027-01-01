@@ -215,11 +215,23 @@ class DH_Profile_Status_Notice {
 
         echo '<div class="dh-closed-notice" style="background:#fdecec;border-bottom:2px solid #d9534f;color:#7a1f1f;'
            . 'padding:12px 20px;text-align:center;font-size:15px;line-height:1.5;">'
-           . '<strong>' . ($status === self::CLOSED
-                ? esc_html__('This business has been marked as permanently closed on Google.', 'directory-helpers')
-                : esc_html__('This dog trainer appears to be closed. Their website and Google listing are no longer active.', 'directory-helpers')) . '</strong>'
+           . '<strong>' . esc_html(self::closed_note($post_id, $status)) . '</strong>'
            . $city_link
            . '</div>';
+    }
+
+    /**
+     * What the closed banner says. `dh_closed_note` holds a sentence for the trainers the two standard ones are not
+     * true for, such as one whose own website says it stopped while Google still lists it.
+     */
+    private static function closed_note($post_id, $status) {
+        $own = trim((string) get_post_meta($post_id, 'dh_closed_note', true));
+        if ($own !== '') {
+            return $own;
+        }
+        return $status === self::CLOSED
+            ? __('This business has been marked as permanently closed on Google.', 'directory-helpers')
+            : __('This dog trainer appears to be closed. Their website and Google listing are no longer active.', 'directory-helpers');
     }
 
     /**

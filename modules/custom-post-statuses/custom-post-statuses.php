@@ -576,6 +576,14 @@ class DH_Custom_Post_Statuses {
     }
     
     /**
+     * A business that does not train dogs is set private with `dh_not_trainer` = 1; its old address leads to the town's
+     * list of trainers. Every other private profile keeps its 404.
+     */
+    private function is_not_a_trainer($post_id) {
+        return get_post_meta($post_id, 'dh_not_trainer', true) === '1';
+    }
+    
+    /**
      * Handle 404 redirects for closed profiles
      */
     public function handle_404_redirect_for_closed_profiles() {
@@ -613,19 +621,21 @@ class DH_Custom_Post_Statuses {
                 $this->send_cached_redirect($redirect_to, $cached['id']);
             }
             
-            // Look for a closed profile with this slug
+            // Look for a closed profile with this slug, or one taken off because the business does not train dogs
             $posts = get_posts(array(
                 'name' => $slug,
                 'post_type' => 'profile',
-                'post_status' => 'closed',
+                'post_status' => array('closed', 'private'),
                 'numberposts' => 1,
                 'fields' => 'ids', // Only get IDs for performance
             ));
+            $post = !empty($posts) ? get_post($posts[0]) : null;
+            $city_url = $post ? $this->get_city_url_for_profile($post) : false;
+            if ($post && $post->post_status === 'private' && (!$city_url || !$this->is_not_a_trainer($post->ID))) {
+                $post = null;
+            }
             
-            if (!empty($posts)) {
-                $post_id = $posts[0];
-                $post = get_post($post_id);
-                $city_url = $this->get_city_url_for_profile($post);
+            if ($post) {
                 $redirect_to = $city_url ?: home_url();
                 
                 // Cache the redirect data
@@ -657,8 +667,8 @@ class DH_Custom_Post_Statuses {
             return;
         }
         
-        // Clear cache if status changed to or from 'closed'
-        if ($new_status === 'closed' || $old_status === 'closed') {
+        // Clear cache if status changed to or from 'closed' or 'private'
+        if (array_intersect(array('closed', 'private'), array($new_status, $old_status))) {
             $slug_hash = md5($post->post_name);
             // Clear both cache keys (pre_get_posts and 404 handler)
             delete_transient('dh_closed_profile_' . $slug_hash);
