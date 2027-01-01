@@ -67,7 +67,7 @@ class DH_Guides_Hub {
                     'crate-training'                => array( 'How to crate train a puppy', 'How to get your puppy to walk into the crate on their own, plus common mistakes and when to get help.', 5 ),
                     'potty-training'                => array( 'How to potty train a puppy', 'A potty schedule, quick rewards, and what to do after an accident.', 7 ),
                     'puppy-biting'                  => array( 'How to stop puppy biting', 'Why puppies bite and how to point those sharp teeth at a toy instead.', 7 ),
-                    'name-attention-first-sit'      => array( 'How to teach your puppy their name and a first sit', 'Treats turn look at me and sit into easy wins for your puppy.', 4 ),
+                    'name-attention-first-sit'      => array( 'How to teach your puppy their name and a first sit', 'Treats turn “look at me” and “sit” into easy wins for your puppy.', 4 ),
                     'handling-and-first-vet-visits' => $handling,
                 ),
             ),
@@ -117,7 +117,7 @@ class DH_Guides_Hub {
             '/dog-age-calculator/'       => array( 'Dog age calculator', 'Your dog\'s age in human years, by size.', 'Use the calculator' ),
             '/puppy-weight-calculator/'  => array( 'Puppy weight calculator', 'How big your puppy will get, from age and weight now.', 'Use the calculator' ),
             '/how-much-does-a-dog-cost/' => array( 'How much does a dog cost?', 'First-year and yearly costs by dog size, with a calculator.', 'See the costs' ),
-            '/dog-training-cost/'        => array( 'Dog training cost', 'Real prices from trainers in every state.', 'See the prices' ),
+            '/dog-training-cost/'        => array( 'Dog training cost', 'Real prices from trainers across the country.', 'See the prices' ),
         );
     }
 

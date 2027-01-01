@@ -193,7 +193,11 @@ class DH_UGC_Update_Requests {
             return $form;
         }
         $post_id = $this->requested_profile_id();
-        if ( ! $post_id || ! function_exists( 'get_field' ) ) {
+        if ( ! $post_id ) { // no profile to take the town's name from
+            $form->fields = json_decode( str_replace( '[city]', 'your area', wp_json_encode( $form->fields ) ), true );
+            return $form;
+        }
+        if ( ! function_exists( 'get_field' ) ) {
             return $form;
         }
         if ( isset( $form->fields['fields'] ) && is_array( $form->fields['fields'] ) ) {
