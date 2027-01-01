@@ -953,6 +953,12 @@ class Directory_Helpers {
                 'file' => DIRECTORY_HELPERS_PATH . 'modules/profile-status-notice/profile-status-notice.php',
                 'class' => 'DH_Profile_Status_Notice'
             ),
+            'profile-labels' => array(
+                'name' => __('Profile Labels', 'directory-helpers'),
+                'description' => __('Keeps words that say nothing ("Credentialed", "Accredited", "Methods: Other", "Pet trainer") off trainer pages and trainer cards, and gives Google feature names readable labels ("Veteran-owned"). Stored values and town page filters are untouched.', 'directory-helpers'),
+                'file' => DIRECTORY_HELPERS_PATH . 'modules/profile-labels/profile-labels.php',
+                'class' => 'DH_Profile_Labels'
+            ),
             'seo-listing-titles' => array(
                 'name' => __('SEO Listing Titles', 'directory-helpers'),
                 'description' => __('Rank Math variables %dh_city_seo_title% and %dh_city_seo_desc% for count-led city-listing titles and meta descriptions, using _profile_count from Listing Counts. Cities with fewer than 2 profiles get a no-count fallback.', 'directory-helpers'),
