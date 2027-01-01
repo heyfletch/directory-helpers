@@ -136,10 +136,10 @@ class DH_City_Guide {
     }
 
     /**
-     * What the guide shows about one trainer, or null when the business has closed for good.
+     * What the guide shows about one trainer, or null when the business is closed, for good or for now.
      */
     private static function row($p) {
-        if (!$p || get_post_meta($p->ID, 'gbp_status', true) === 'closed_forever') {
+        if (!$p || DH_Profile_Status_Notice::is_closed_status(get_post_meta($p->ID, 'gbp_status', true))) {
             return null;
         }
         $certs = array();

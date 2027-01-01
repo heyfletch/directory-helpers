@@ -216,7 +216,7 @@ class DH_City_Prices {
         if (!empty($data['examples'])) {
             foreach ($data['examples'] as $ex) {
                 $url = get_permalink((int) $ex['id']);
-                if (!$url || get_post_status((int) $ex['id']) !== 'publish') {
+                if (!$url || get_post_status((int) $ex['id']) !== 'publish' || DH_Profile_Status_Notice::is_closed_status(get_post_meta((int) $ex['id'], 'gbp_status', true))) {
                     continue;
                 }
                 $lines = '';
